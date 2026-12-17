@@ -55,7 +55,6 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Editar Usuário' : 'Novo Usuário'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: BlocListener<UsuarioBloc, UsuarioState>(
         listener: (context, state) {
@@ -186,7 +185,9 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
                               ),
                             )
                           : Text(
@@ -211,9 +212,15 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
         nome: _nomeController.text,
         cpf: _cpfController.text,
         email: _emailController.text.isEmpty ? null : _emailController.text,
-        telefoneFixo: _telefoneFixoController.text.isEmpty ? null : _telefoneFixoController.text,
-        telefoneCelular: _telefoneCelularController.text.isEmpty ? null : _telefoneCelularController.text,
-        endereco: _enderecoController.text.isEmpty ? null : _enderecoController.text,
+        telefoneFixo: _telefoneFixoController.text.isEmpty
+            ? null
+            : _telefoneFixoController.text,
+        telefoneCelular: _telefoneCelularController.text.isEmpty
+            ? null
+            : _telefoneCelularController.text,
+        endereco: _enderecoController.text.isEmpty
+            ? null
+            : _enderecoController.text,
         dataCadastro: widget.usuario?.dataCadastro ?? DateTime.now(),
       );
 
