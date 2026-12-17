@@ -273,41 +273,51 @@ class _AppDrawer extends StatelessWidget {
     return Container(
       width: 280,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        border: Border(
-          right: BorderSide(color: Colors.grey.shade300, width: 1),
-        ),
+        color: Colors.white,
+        border: Border(right: BorderSide(color: Colors.grey.shade300)),
       ),
       child: Column(
         children: [
-          // Logo header
           Container(
-            padding: const EdgeInsets.all(24),
-            child: Column(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+            ),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/images/centelha.png',
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.contain,
+                Image.asset(
+                  'assets/images/centelha.png',
+                  width: 42,
+                  height: 42,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Centelha',
+                    style: TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF171717),
                     ),
-                    Image.asset(
-                      'assets/images/claudia.jpeg',
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.contain,
-                    ),
-                  ],
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                ClipOval(
+                  child: Image.asset(
+                    'assets/images/claudia.jpeg',
+                    width: 46,
+                    height: 46,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ],
             ),
           ),
-          // Menu items
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
               children: [
                 _buildSimpleMenuItem(
                   context,
@@ -316,12 +326,51 @@ class _AppDrawer extends StatelessWidget {
                   isSelected: true,
                   onTap: () {},
                 ),
-                ...menuItems.map((item) => _buildMenuItem(context, item)),
+                for (final section in MenuSection.values)
+                  _buildMenuSection(
+                    context,
+                    section,
+                    menuItems.where((item) => item.section == section).toList(),
+                  ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMenuSection(
+    BuildContext context,
+    MenuSection section,
+    List<MenuItem> items,
+  ) {
+    final visibleItems = items.where((item) {
+      if (item.subItems == null || item.subItems!.isEmpty) return true;
+      return item.subItems!.any(
+        (subItem) => subItem.temPermissao(usuario.nivelAcesso),
+      );
+    }).toList();
+
+    if (visibleItems.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 28, 8, 10),
+          child: Text(
+            section.title,
+            style: TextStyle(
+              color: Colors.green.shade800,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.4,
+            ),
+          ),
+        ),
+        ...visibleItems.map((item) => _buildMenuItem(context, item)),
+      ],
     );
   }
 
@@ -340,21 +389,21 @@ class _AppDrawer extends StatelessWidget {
         child: ExpansionTile(
           leading: Icon(
             _getIconData(item.icon),
-            size: 20,
-            color: Colors.grey.shade700,
+            size: 24,
+            color: Colors.black87,
           ),
           title: Text(
             item.title,
             style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade800,
-              fontWeight: FontWeight.w500,
+              fontSize: 18,
+              color: Colors.grey.shade900,
+              fontWeight: FontWeight.w400,
             ),
           ),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: EdgeInsets.zero,
-          dense: true,
-          visualDensity: VisualDensity.compact,
+          iconColor: Colors.grey.shade600,
+          collapsedIconColor: Colors.grey.shade600,
           children: filteredSubItems
               .map(
                 (subItem) => Container(
@@ -392,18 +441,12 @@ class _AppDrawer extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
       child: ListTile(
-        leading: Icon(
-          _getIconData(item.icon),
-          size: 20,
-          color: Colors.grey.shade700,
-        ),
+        leading: Icon(_getIconData(item.icon), size: 24, color: Colors.black87),
         title: Text(
           item.title,
-          style: TextStyle(fontSize: 14, color: Colors.grey.shade800),
+          style: TextStyle(fontSize: 18, color: Colors.grey.shade900),
         ),
-        dense: true,
-        visualDensity: VisualDensity.compact,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         onTap: () {
           if (item.route != null) {
             _navigateToRoute(context, item.route!);
@@ -423,27 +466,43 @@ class _AppDrawer extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: isSelected ? Colors.green.shade600 : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        color: isSelected ? const Color(0xFFE4F5E8) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: ListTile(
-        leading: Icon(
-          icon,
-          size: 20,
-          color: isSelected ? Colors.white : Colors.grey.shade700,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          children: [
+            if (isSelected)
+              Positioned.fill(
+                left: 0,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(width: 5, color: Colors.green.shade700),
+                ),
+              ),
+            ListTile(
+              leading: Icon(
+                icon,
+                size: 24,
+                color: isSelected ? Colors.green.shade900 : Colors.black87,
+              ),
+              title: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 18,
+                  color: isSelected ? Colors.green.shade900 : Colors.black87,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+              onTap: onTap,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
+            ),
+          ],
         ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 14,
-            color: isSelected ? Colors.white : Colors.grey.shade800,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-          ),
-        ),
-        onTap: onTap,
-        dense: true,
-        visualDensity: VisualDensity.compact,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       ),
     );
   }
@@ -452,21 +511,21 @@ class _AppDrawer extends StatelessWidget {
     final iconMap = {
       'payments': Icons.payments_outlined,
       'warning': Icons.warning_amber_rounded,
-      'person_add': Icons.person_add,
+      'person_add': Icons.person_add_alt_1_outlined,
       'add_circle': Icons.add_circle,
       'search': Icons.search,
       'edit': Icons.edit,
       'delete': Icons.delete,
-      'people': Icons.people,
+      'people': Icons.people_outline,
       'person_search': Icons.person_search,
       'assessment': Icons.assessment,
       'history': Icons.history,
       'add': Icons.add,
       'visibility': Icons.visibility,
-      'group_work': Icons.group_work,
+      'group_work': Icons.groups_outlined,
       'manage_accounts': Icons.manage_accounts,
       'volunteer_activism': Icons.volunteer_activism,
-      'psychology': Icons.psychology,
+      'psychology': Icons.spa_outlined,
       'church': Icons.church,
       'water_drop': Icons.water_drop,
       'favorite': Icons.favorite,
@@ -477,14 +536,14 @@ class _AppDrawer extends StatelessWidget {
       'leaderboard': Icons.leaderboard,
       'description': Icons.description,
       'cloud_download': Icons.cloud_download,
-      'school': Icons.school,
+      'school': Icons.school_outlined,
       'class': Icons.class_,
       'assignment': Icons.assignment,
       'grade': Icons.grade,
       'admin_panel_settings': Icons.admin_panel_settings,
       'person_remove': Icons.person_remove,
       'analytics': Icons.analytics,
-      'corporate_fare': Icons.corporate_fare,
+      'corporate_fare': Icons.business_outlined,
       'add_business': Icons.add_business,
       'remove_circle': Icons.remove_circle,
       'event': Icons.event,
