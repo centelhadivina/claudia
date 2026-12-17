@@ -12,6 +12,7 @@ import 'core/services/error_log_service.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'modules/admin/presentation/pages/system_error_logs_page.dart';
+import 'modules/advertencias/presentation/advertencias_page.dart';
 import 'modules/auth/presentation/bloc/auth_bloc.dart';
 import 'modules/auth/presentation/bloc/auth_event.dart';
 import 'modules/auth/presentation/bloc/auth_state.dart';
@@ -25,12 +26,10 @@ import 'modules/cadastro/presentation/pages/pesquisar_page.dart';
 import 'modules/consultas/presentation/pages/ler_consulta_page.dart';
 import 'modules/consultas/presentation/pages/nova_consulta_page.dart';
 import 'modules/consultas/presentation/pages/pesquisar_consulta_page.dart';
-import 'modules/grupos_acoes_sociais/presentation/pages/gerenciar_grupo_acao_social_page.dart';
-import 'modules/grupos_acoes_sociais/presentation/pages/relatorios_grupo_acao_social_page.dart';
-import 'modules/grupos_tarefas/presentation/pages/gerenciar_grupo_tarefa_page.dart';
-import 'modules/grupos_tarefas/presentation/pages/relatorios_grupo_tarefa_page.dart';
-import 'modules/grupos_trabalhos_espirituais/presentation/pages/gerenciar_grupo_trabalho_espiritual_page.dart';
-import 'modules/grupos_trabalhos_espirituais/presentation/pages/relatorios_grupo_trabalho_espiritual_page.dart';
+import 'modules/financeiro/presentation/financeiro_page.dart';
+import 'modules/grupos/domain/tipo_grupo.dart';
+import 'modules/grupos/presentation/pages/gerenciar_grupos_page.dart';
+import 'modules/grupos/presentation/pages/relatorios_grupos_page.dart';
 import 'modules/home/presentation/pages/home_page.dart';
 import 'modules/membros/presentation/pages/editar_membro_page.dart';
 import 'modules/membros/presentation/pages/importar_membros_antigos_page.dart';
@@ -39,7 +38,6 @@ import 'modules/membros/presentation/pages/pesquisar_membro_page.dart';
 import 'modules/membros/presentation/pages/relatorios_membro_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_classificacoes_mediunicas_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_dias_sessao_page.dart';
-import 'modules/organizacao/presentation/pages/gerenciar_grupos_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_nucleos_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_organizacao_page.dart';
 import 'modules/organizacao/presentation/pages/organizacao_centelha_page.dart';
@@ -93,6 +91,12 @@ class MyApp extends StatelessWidget {
         ),
         // Rotas GetX
         getPages: [
+          GetPage(name: '/financeiro', page: () => const FinanceiroPage()),
+          GetPage(name: '/advertencias', page: () => const AdvertenciasPage()),
+          GetPage(
+            name: '/advertencias/nova',
+            page: () => const AdvertenciasPage(nova: true),
+          ),
           GetPage(name: '/cadastrar', page: () => const CadastrarPage()),
           GetPage(
             name: '/cadastros/cadastrar',
@@ -152,31 +156,31 @@ class MyApp extends StatelessWidget {
           // Grupos Tarefas
           GetPage(
             name: '/grupos-tarefas/gerenciar',
-            page: () => const GerenciarGrupoTarefaPage(),
+            page: () => const GerenciarGruposPage(TipoGrupo.tarefa),
           ),
           GetPage(
             name: '/grupos-tarefas/relatorios',
-            page: () => const RelatoriosGrupoTarefaPage(),
+            page: () => const RelatoriosGruposPage(TipoGrupo.tarefa),
           ),
 
           // Grupos Ações Sociais
           GetPage(
             name: '/grupos-acoes-sociais/gerenciar',
-            page: () => const GerenciarGrupoAcaoSocialPage(),
+            page: () => const GerenciarGruposPage(TipoGrupo.social),
           ),
           GetPage(
             name: '/grupos-acoes-sociais/relatorios',
-            page: () => const RelatoriosGrupoAcaoSocialPage(),
+            page: () => const RelatoriosGruposPage(TipoGrupo.social),
           ),
 
           // Grupos Trabalhos Espirituais
           GetPage(
             name: '/grupos-trabalhos-espirituais/gerenciar',
-            page: () => const GerenciarGrupoTrabalhoEspiritualPage(),
+            page: () => const GerenciarGruposPage(TipoGrupo.espiritual),
           ),
           GetPage(
             name: '/grupos-trabalhos-espirituais/relatorios',
-            page: () => const RelatoriosGrupoTrabalhoEspiritualPage(),
+            page: () => const RelatoriosGruposPage(TipoGrupo.espiritual),
           ),
 
           // Sacramentos
@@ -292,15 +296,15 @@ class MyApp extends StatelessWidget {
           ),
           GetPage(
             name: '/organizacao/grupos-tarefa',
-            page: () => const GerenciarGruposPage(tipo: 'grupo_tarefa'),
+            page: () => const GerenciarGruposPage(TipoGrupo.tarefa),
           ),
           GetPage(
             name: '/organizacao/grupos-acao-social',
-            page: () => const GerenciarGruposPage(tipo: 'acao_social'),
+            page: () => const GerenciarGruposPage(TipoGrupo.social),
           ),
           GetPage(
             name: '/organizacao/grupos-trabalho-espiritual',
-            page: () => const GerenciarGruposPage(tipo: 'trabalho_espiritual'),
+            page: () => const GerenciarGruposPage(TipoGrupo.espiritual),
           ),
           GetPage(
             name: '/organizacao/classificacoes-mediunicas',

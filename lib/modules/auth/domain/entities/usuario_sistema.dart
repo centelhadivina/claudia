@@ -15,11 +15,13 @@ class UsuarioSistema extends Equatable {
   final String login;
   final String email;
   final NivelAcesso nivelAcesso;
+  final bool financeiro;
   final bool ativo;
   final DateTime? ultimoAcesso;
 
   const UsuarioSistema({
     required this.id,
+    this.financeiro = false,
     required this.nome,
     required this.login,
     required this.email,
@@ -28,7 +30,11 @@ class UsuarioSistema extends Equatable {
     this.ultimoAcesso,
   });
 
+  bool get podeVerFinanceiro =>
+      ativo && (financeiro || nivelAcesso == NivelAcesso.nivel4);
+
   String get nivelAcessoDescricao {
+    if (financeiro && nivelAcesso == NivelAcesso.nivel1) return 'Financeiro';
     switch (nivelAcesso) {
       case NivelAcesso.nivel1:
         return 'Membro Ativo';
@@ -46,5 +52,14 @@ class UsuarioSistema extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, nome, login, email, nivelAcesso, ativo, ultimoAcesso];
+  List<Object?> get props => [
+    id,
+    nome,
+    login,
+    email,
+    nivelAcesso,
+    financeiro,
+    ativo,
+    ultimoAcesso,
+  ];
 }

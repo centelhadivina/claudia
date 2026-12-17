@@ -1,10 +1,14 @@
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../modules/advertencias/data/advertencias_supabase.dart';
+import '../../modules/advertencias/domain/advertencia.dart';
 import '../../modules/auth/data/datasources/auth_datasource.dart';
 import '../../modules/auth/data/datasources/auth_supabase_datasource.dart';
 import '../../modules/auth/data/repositories/auth_repository_impl.dart';
+import '../../modules/auth/data/repositories/supabase_password_recovery.dart';
 import '../../modules/auth/domain/repositories/auth_repository.dart';
+import '../../modules/auth/domain/repositories/password_recovery.dart';
 import '../../modules/auth/presentation/bloc/auth_bloc.dart';
 import '../../modules/cadastro/data/datasources/usuario_datasource.dart';
 import '../../modules/cadastro/data/datasources/usuario_supabase_datasource.dart';
@@ -15,32 +19,26 @@ import '../../modules/cadastro/presentation/controllers/cadastro_controller.dart
 import '../../modules/consultas/data/datasources/consulta_datasource.dart';
 import '../../modules/consultas/data/repositories/consulta_repository.dart';
 import '../../modules/consultas/presentation/controllers/consulta_controller.dart';
-import '../../modules/grupos_acoes_sociais/data/datasources/grupo_acao_social_datasource.dart';
-import '../../modules/grupos_acoes_sociais/data/datasources/grupo_acao_social_supabase_datasource.dart';
-import '../../modules/grupos_acoes_sociais/data/repositories/grupo_acao_social_repository.dart';
-import '../../modules/grupos_acoes_sociais/presentation/controllers/grupo_acao_social_controller.dart';
-import '../../modules/grupos_tarefas/data/datasources/grupo_tarefa_datasource.dart';
-import '../../modules/grupos_tarefas/data/datasources/grupo_tarefa_supabase_datasource.dart';
-import '../../modules/grupos_tarefas/data/repositories/grupo_tarefa_repository.dart';
-import '../../modules/grupos_tarefas/presentation/controllers/grupo_tarefa_controller.dart';
-import '../../modules/grupos_trabalhos_espirituais/data/datasources/grupo_trabalho_espiritual_datasource.dart';
-import '../../modules/grupos_trabalhos_espirituais/data/datasources/grupo_trabalho_espiritual_supabase_datasource.dart';
-import '../../modules/grupos_trabalhos_espirituais/data/repositories/grupo_trabalho_espiritual_repository.dart';
-import '../../modules/grupos_trabalhos_espirituais/presentation/controllers/grupo_trabalho_espiritual_controller.dart';
+import '../../modules/financeiro/data/financeiro_supabase.dart';
+import '../../modules/financeiro/domain/financeiro.dart';
+import '../../modules/grupos/data/datasources/gestao_grupo_datasource.dart';
+import '../../modules/grupos/data/repositories/gestao_grupo_repository.dart';
+import '../../modules/grupos/domain/tipo_grupo.dart';
+import '../../modules/grupos/presentation/controllers/gestao_grupo_controller.dart';
 import '../../modules/membros/data/datasources/membro_datasource.dart';
 import '../../modules/membros/data/datasources/membro_supabase_datasource.dart';
 import '../../modules/membros/data/repositories/membro_repository.dart';
 import '../../modules/membros/presentation/controllers/membro_controller.dart';
-import '../../modules/usuarios_sistema/data/datasources/usuario_sistema_datasource.dart';
-import '../../modules/usuarios_sistema/data/datasources/usuario_sistema_supabase_datasource.dart';
-import '../../modules/usuarios_sistema/data/repositories/usuario_sistema_repository.dart';
-import '../../modules/usuarios_sistema/data/repositories/usuario_sistema_repository_imp.dart';
-import '../../modules/usuarios_sistema/presentation/controllers/usuario_sistema_controller.dart';
 import '../../modules/organizacao/data/datasources/nucleo_datasource.dart';
 import '../../modules/organizacao/data/datasources/organizacao_centelha_datasource.dart';
 import '../../modules/organizacao/data/repositories/organizacao_centelha_repository.dart';
 import '../../modules/organizacao/presentation/controllers/nucleo_controller.dart';
 import '../../modules/organizacao/presentation/controllers/organizacao_centelha_controller.dart';
+import '../../modules/usuarios_sistema/data/datasources/usuario_sistema_datasource.dart';
+import '../../modules/usuarios_sistema/data/datasources/usuario_sistema_supabase_datasource.dart';
+import '../../modules/usuarios_sistema/data/repositories/usuario_sistema_repository.dart';
+import '../../modules/usuarios_sistema/data/repositories/usuario_sistema_repository_imp.dart';
+import '../../modules/usuarios_sistema/presentation/controllers/usuario_sistema_controller.dart';
 import '../services/supabase_service.dart';
 
 final sl = GetIt.instance;
@@ -51,9 +49,17 @@ Future<void> init() async {
   // Supabase Service
   sl.registerLazySingleton<SupabaseService>(() => SupabaseService.instance);
 
+  sl.registerLazySingleton<FinanceiroRepository>(
+    () => FinanceiroSupabase(sl()),
+  );
+  sl.registerLazySingleton<AdvertenciasRepository>(
+    () => AdvertenciasSupabase(sl()),
+  );
+
   // ============ AUTH ============
 
   // Bloc
+  sl.registerFactory<PasswordRecovery>(SupabasePasswordRecovery.new);
   sl.registerFactory(() => AuthBloc(repository: sl()));
 
   // Repository
@@ -99,42 +105,6 @@ Future<void> init() async {
   // Datasource
   sl.registerLazySingleton<ConsultaDatasource>(() => ConsultaDatasourceImpl());
 
-  // ============ GRUPOS TAREFAS ============
-
-  // Repository
-  sl.registerLazySingleton<GrupoTarefaRepository>(
-    () => GrupoTarefaRepositoryImpl(sl()),
-  );
-
-  // Datasource - SUPABASE (substituiu Mock)
-  sl.registerLazySingleton<GrupoTarefaDatasource>(
-    () => GrupoTarefaSupabaseDatasource(sl()),
-  );
-
-  // ============ GRUPOS AÇÕES SOCIAIS ============
-
-  // Repository
-  sl.registerLazySingleton<GrupoAcaoSocialRepository>(
-    () => GrupoAcaoSocialRepositoryImpl(sl()),
-  );
-
-  // Datasource - SUPABASE (substituiu Mock)
-  sl.registerLazySingleton<GrupoAcaoSocialDatasource>(
-    () => GrupoAcaoSocialSupabaseDatasource(sl()),
-  );
-
-  // ============ GRUPOS TRABALHOS ESPIRITUAIS ============
-
-  // Repository
-  sl.registerLazySingleton<GrupoTrabalhoEspiritualRepository>(
-    () => GrupoTrabalhoEspiritualRepositoryImpl(sl()),
-  );
-
-  // Datasource - SUPABASE (substituiu Mock)
-  sl.registerLazySingleton<GrupoTrabalhoEspiritualDatasource>(
-    () => GrupoTrabalhoEspiritualSupabaseDatasource(sl()),
-  );
-
   // ============ USUÁRIOS SISTEMA ============
 
   // Repository
@@ -168,11 +138,14 @@ Future<void> init() async {
   Get.put(CadastroController(sl<UsuarioDatasource>()));
   Get.put(MembroController(sl<MembroRepository>()));
   Get.put(ConsultaController(sl<ConsultaRepository>()));
-  Get.put(GrupoTarefaController(sl<GrupoTarefaRepository>()));
-  Get.put(GrupoAcaoSocialController(sl<GrupoAcaoSocialRepository>()));
-  Get.put(
-    GrupoTrabalhoEspiritualController(sl<GrupoTrabalhoEspiritualRepository>()),
-  );
+  for (final tipo in TipoGrupo.values) {
+    Get.create(
+      () => GestaoGrupoController(
+        GestaoGrupoRepository(GestaoGrupoDatasource(sl(), tipo)),
+      ),
+      tag: tipo.codigo,
+    );
+  }
   Get.put(UsuarioSistemaController(sl<UsuarioSistemaRepository>()));
   Get.put(NucleoController(sl<NucleoSupabaseDatasource>()));
   Get.put(OrganizacaoCentelhaController(sl<OrganizacaoCentelhaRepository>()));

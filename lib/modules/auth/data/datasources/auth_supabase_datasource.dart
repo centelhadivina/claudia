@@ -62,6 +62,8 @@ class AuthSupabaseDatasource implements AuthDatasource {
         login: userData['numero_cadastro'] as String? ?? email,
         email: userData['email'] as String,
         nivelAcesso: nivelAcesso,
+        ativo: userData['ativo'] == true,
+        financeiro: userData['financeiro'] == true,
       );
     } on AuthException catch (error) {
       if (error.statusCode == '400') {
@@ -107,6 +109,8 @@ class AuthSupabaseDatasource implements AuthDatasource {
         login: userData['numero_cadastro'] as String? ?? user.email!,
         email: userData['email'] as String,
         nivelAcesso: nivelAcesso,
+        ativo: userData['ativo'] == true,
+        financeiro: userData['financeiro'] == true,
       );
     } on PostgrestException catch (error) {
       throw Exception('Erro ao buscar usuário atual: ${error.message}');
