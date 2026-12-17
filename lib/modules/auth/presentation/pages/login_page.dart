@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection_container.dart' as di;
+import '../../domain/repositories/password_recovery.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import 'password_recovery_dialog.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -17,6 +20,24 @@ class _LoginPageState extends State<LoginPage> {
   final _loginController = TextEditingController();
   final _senhaController = TextEditingController();
   bool _obscurePassword = true;
+
+  Future<void> _recover() async {
+    final login = _loginController.text.trim();
+    final email = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PasswordRecoveryDialog(
+        createRecovery: () => di.sl<PasswordRecovery>(),
+        initialEmail: login.contains('@') ? login : '',
+      ),
+    );
+    if (!mounted || email == null) return;
+    _loginController.text = email;
+    _senhaController.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Senha alterada. Entre com a nova senha.')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +158,14 @@ class _LoginPageState extends State<LoginPage> {
                               return null;
                             },
                           ),
-                          const SizedBox(height: 32),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: state is AuthLoading ? null : _recover,
+                              child: const Text('Esqueci minha senha'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           // Botão Continuar
                           SizedBox(
                             width: double.infinity,
@@ -182,41 +210,6 @@ class _LoginPageState extends State<LoginPage> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          // Informações de teste
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.blue.shade50,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.blue.shade100),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Usuários de teste:',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.blue.shade900,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'admin / 123456 (Perfil: Administrador)\n'
-                                  'pai / 123456 (Perfil: Sacerdote)\n'
-                                  'secretaria / 123456 (Perfil: Secretaria)\n'
-                                  'membro / 123456 (Perfil: Membro)',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.blue.shade800,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ],

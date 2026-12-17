@@ -6,7 +6,6 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import 'gerenciar_classificacoes_mediunicas_page.dart';
 import 'gerenciar_dias_sessao_page.dart';
-import 'gerenciar_grupos_page.dart';
 import 'gerenciar_nucleos_page.dart';
 
 /// Página principal para gerenciar a organização da Centelha
@@ -49,21 +48,21 @@ class OrganizacaoCentelhaPage extends StatelessWidget {
             icon: Icons.groups,
             title: 'Grupos-Tarefa',
             subtitle: 'Gerenciar grupos de trabalho',
-            onTap: () => Get.to(() => const GerenciarGruposPage(tipo: 'grupo_tarefa')),
+            onTap: () => Get.toNamed('/grupos-tarefas/gerenciar'),
           ),
           _buildCard(
             context: context,
             icon: Icons.volunteer_activism,
             title: 'Grupos de Ação Social',
             subtitle: 'Gerenciar grupos de ação social',
-            onTap: () => Get.to(() => const GerenciarGruposPage(tipo: 'acao_social')),
+            onTap: () => Get.toNamed('/grupos-acoes-sociais/gerenciar'),
           ),
           _buildCard(
             context: context,
             icon: Icons.spa,
             title: 'Grupos de Trabalho Espiritual',
             subtitle: 'Gerenciar grupos espirituais',
-            onTap: () => Get.to(() => const GerenciarGruposPage(tipo: 'trabalho_espiritual')),
+            onTap: () => Get.toNamed('/grupos-trabalhos-espirituais/gerenciar'),
           ),
           _buildCard(
             context: context,

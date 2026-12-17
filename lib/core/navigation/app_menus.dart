@@ -59,6 +59,29 @@ class AppMenus {
         ),
       ],
     ),
+    const MenuItem(
+      title: 'FINANCEIRO',
+      icon: 'payments',
+      route: '/financeiro',
+      somenteFinanceiro: true,
+    ),
+    MenuItem(
+      title: 'ADVERTÊNCIAS E SUSPENSÕES',
+      icon: 'warning',
+      nivelRequerido: NivelAcesso.nivel2,
+      subItems: [
+        const MenuItem(
+          title: 'Nova ocorrência',
+          icon: 'add_circle',
+          route: '/advertencias/nova',
+        ),
+        const MenuItem(
+          title: 'Lista geral e histórico',
+          icon: 'history',
+          route: '/advertencias',
+        ),
+      ],
+    ),
     MenuItem(
       title: 'HISTÓRICO DE CONSULTAS',
       icon: 'history',
@@ -87,8 +110,8 @@ class AppMenus {
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
-          title: 'Gerenciar Membros',
-          icon: 'manage_accounts',
+          title: 'Gerenciar Grupos',
+          icon: 'groups',
           route: '/grupos-tarefas/gerenciar',
         ),
         const MenuItem(
@@ -104,8 +127,8 @@ class AppMenus {
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
-          title: 'Gerenciar Membros',
-          icon: 'manage_accounts',
+          title: 'Gerenciar Grupos',
+          icon: 'groups',
           route: '/grupos-acoes-sociais/gerenciar',
         ),
         const MenuItem(
@@ -121,8 +144,8 @@ class AppMenus {
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
-          title: 'Gerenciar Membros',
-          icon: 'manage_accounts',
+          title: 'Gerenciar Grupos',
+          icon: 'groups',
           route: '/grupos-trabalhos-espirituais/gerenciar',
         ),
         const MenuItem(
@@ -346,6 +369,7 @@ class MenuItem {
   final String? route;
   final List<MenuItem>? subItems;
   final NivelAcesso? nivelRequerido;
+  final bool somenteFinanceiro;
 
   const MenuItem({
     required this.title,
@@ -353,9 +377,13 @@ class MenuItem {
     this.route,
     this.subItems,
     this.nivelRequerido,
+    this.somenteFinanceiro = false,
   });
 
-  bool temPermissao(NivelAcesso nivelUsuario) {
+  bool temPermissao(NivelAcesso nivelUsuario, {bool financeiro = false}) {
+    if (somenteFinanceiro) {
+      return nivelUsuario == NivelAcesso.nivel4 || financeiro;
+    }
     if (nivelRequerido == null) return true;
     return nivelUsuario.index >= nivelRequerido!.index;
   }

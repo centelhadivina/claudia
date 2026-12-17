@@ -262,7 +262,12 @@ class _AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final menuItems = AppMenus.menuItems
-        .where((item) => item.temPermissao(usuario.nivelAcesso))
+        .where(
+          (item) => item.temPermissao(
+            usuario.nivelAcesso,
+            financeiro: usuario.financeiro,
+          ),
+        )
         .toList();
 
     return Container(
@@ -445,6 +450,8 @@ class _AppDrawer extends StatelessWidget {
 
   IconData _getIconData(String iconName) {
     final iconMap = {
+      'payments': Icons.payments_outlined,
+      'warning': Icons.warning_amber_rounded,
       'person_add': Icons.person_add,
       'add_circle': Icons.add_circle,
       'search': Icons.search,
@@ -509,6 +516,9 @@ class _AppDrawer extends StatelessWidget {
       '/membros/relatorios': '/membros/relatorios',
 
       // Consultas
+      '/financeiro': '/financeiro',
+      '/advertencias': '/advertencias',
+      '/advertencias/nova': '/advertencias/nova',
       '/consultas/nova': '/consultas/nova',
       '/consultas/pesquisar': '/consultas/pesquisar',
       '/consultas/ler': '/consultas/ler',

@@ -30,6 +30,7 @@ class _GerenciarUsuarioSistemaPageState
 
   int? nivelPermissaoSelecionado;
   bool ativoSelecionado = true;
+  bool financeiro = false;
   UsuarioSistema? usuarioEditando;
 
   bool _obscureSenha = true;
@@ -150,29 +151,31 @@ class _GerenciarUsuarioSistemaPageState
                       ),
                       const SizedBox(height: 16),
 
-                      TextFormField(
-                        controller: _senhaController,
-                        decoration: InputDecoration(
-                          labelText: 'Senha *',
-                          border: const OutlineInputBorder(),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureSenha
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                      if (usuarioEditando == null) ...[
+                        TextFormField(
+                          controller: _senhaController,
+                          decoration: InputDecoration(
+                            labelText: 'Senha *',
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscureSenha
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscureSenha = !_obscureSenha),
                             ),
-                            onPressed: () =>
-                                setState(() => _obscureSenha = !_obscureSenha),
                           ),
+                          obscureText: _obscureSenha,
+                          validator: (v) {
+                            if (v?.isEmpty == true) return 'Campo obrigatório';
+                            if (v!.length < 6) return 'Mínimo 6 caracteres';
+                            return null;
+                          },
                         ),
-                        obscureText: _obscureSenha,
-                        validator: (v) {
-                          if (v?.isEmpty == true) return 'Campo obrigatório';
-                          if (v!.length < 6) return 'Mínimo 6 caracteres';
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
+                      ],
 
                       DropdownButtonFormField<int>(
                         initialValue: nivelPermissaoSelecionado,
@@ -203,6 +206,16 @@ class _GerenciarUsuarioSistemaPageState
                       ),
                       const SizedBox(height: 16),
 
+                      if (usuarioEditando != null &&
+                          nivelPermissaoSelecionado != 4)
+                        SwitchListTile(
+                          title: const Text('Perfil Financeiro'),
+                          subtitle: const Text(
+                            'Permite consultar e editar mensalidades.',
+                          ),
+                          value: financeiro,
+                          onChanged: (v) => setState(() => financeiro = v),
+                        ),
                       SwitchListTile(
                         title: const Text('Usuário Ativo'),
                         subtitle: Text(ativoSelecionado ? 'Ativo' : 'Inativo'),
@@ -332,6 +345,8 @@ class _GerenciarUsuarioSistemaPageState
                               children: [
                                 Text('Email: ${usuario.email}'),
                                 Text('Cadastro: ${usuario.numeroCadastro}'),
+                                if (usuario.financeiro)
+                                  const Text('Perfil Financeiro'),
                                 Chip(
                                   label: Text(
                                     usuario.nivelPermissaoTexto,
@@ -414,9 +429,10 @@ class _GerenciarUsuarioSistemaPageState
       _nomeController.text = usuario.nome;
       _usernameController.text = usuario.username ?? '';
       _emailController.text = usuario.email;
-      _senhaController.text = usuario.senha;
+      _senhaController.clear();
       _observacoesController.text = usuario.observacoes ?? '';
       nivelPermissaoSelecionado = usuario.nivelPermissao;
+      financeiro = usuario.financeiro;
       ativoSelecionado = usuario.ativo;
     });
   }
@@ -474,6 +490,7 @@ class _GerenciarUsuarioSistemaPageState
       _observacoesController.clear();
       nivelPermissaoSelecionado = null;
       ativoSelecionado = true;
+      financeiro = false;
     });
   }
 
@@ -499,8 +516,9 @@ class _GerenciarUsuarioSistemaPageState
           ? null
           : _usernameController.text.trim(),
       email: _emailController.text.trim(),
-      senha: _senhaController.text.trim(),
+      senha: usuarioEditando == null ? _senhaController.text.trim() : '',
       nivelPermissao: nivelPermissaoSelecionado!,
+      financeiro: nivelPermissaoSelecionado != 4 && financeiro,
       ativo: ativoSelecionado,
       dataCriacao: usuarioEditando?.dataCriacao ?? DateTime.now(),
       dataUltimaAlteracao: DateTime.now(),
