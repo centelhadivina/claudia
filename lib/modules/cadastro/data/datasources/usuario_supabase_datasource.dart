@@ -132,25 +132,31 @@ class UsuarioSupabaseDatasource implements UsuarioDatasource {
     try {
       print('🔍 [DATASOURCE] Buscando usuários da tabela "cadastro"...');
 
-      final response = await _supabaseService.client
-          .from('cadastro')
-          .select()
-          .order('NOME', ascending: true); // Usar nome da coluna em MAIÚSCULA
+      const tamanhoPagina = 500;
+      final usuarios = <UsuarioModel>[];
+      var inicio = 0;
 
-      print('📊 [DATASOURCE] Response type: ${response.runtimeType}');
-      print('📊 [DATASOURCE] Response length: ${(response as List).length}');
+      while (true) {
+        final response = await _supabaseService.client
+            .from('cadastro')
+            .select()
+            .order('NOME', ascending: true)
+            .order('id')
+            .range(inicio, inicio + tamanhoPagina - 1);
+        final pagina = (response as List).cast<Map<String, dynamic>>();
 
-      if (response.isEmpty) {
+        usuarios.addAll(pagina.map(UsuarioModel.fromJson));
+        if (pagina.isEmpty) break;
+        inicio += pagina.length;
+      }
+
+      if (usuarios.isEmpty) {
         print('⚠️ [DATASOURCE] Nenhum dado retornado do Supabase!');
         print('⚠️ [DATASOURCE] Verifique:');
         print('   1. Se a tabela "cadastro" existe');
         print('   2. Se há dados na tabela');
         print('   3. Se as políticas RLS estão configuradas corretamente');
       }
-
-      final usuarios = (response as List)
-          .map((json) => UsuarioModel.fromJson(json))
-          .toList();
 
       print(
         '✅ [DATASOURCE] ${usuarios.length} usuários convertidos com sucesso',
