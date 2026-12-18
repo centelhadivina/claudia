@@ -17,65 +17,34 @@ class UsuarioSistemaSupabaseDatasource implements UsuarioSistemaDatasource {
   @override
   Future<void> adicionar(UsuarioSistemaModel usuario) async {
     try {
-      final data = usuario.toJson();
-
-      // Remove campos que são gerenciados pelo Supabase
-      data.remove('id');
-      data.remove('created_at');
-      data.remove('updated_at');
-
-      // Validar se numero_cadastro existe na tabela usuarios
-      if (data['numero_cadastro'] != null && data['numero_cadastro'] != '') {
-        final cadastroExiste = await _supabaseService.client
-            .from('usuarios')
-            .select('numero_cadastro')
-            .eq('numero_cadastro', data['numero_cadastro'])
-            .maybeSingle()
-            .timeout(_timeoutDuration);
-
-        if (cadastroExiste == null) {
-          throw ServerException(
-            'Número de cadastro ${data['numero_cadastro']} não encontrado. '
-            'Deixe em branco para usuários administrativos ou use um cadastro existente.',
-          );
-        }
-      } else {
-        // Remove numero_cadastro se estiver vazio (usuários administrativos)
-        data.remove('numero_cadastro');
-      }
-
-      // Remove senha_hash se estiver vazio
-      if (data['senha_hash'] == null || data['senha_hash'] == '') {
-        data.remove('senha_hash');
-      }
-
-      // Remove qualquer campo com nome em camelCase que não deveria existir
-      data.removeWhere(
-        (key, value) =>
-            key.contains(
-              RegExp(r'[A-Z]'),
-            ) || // Remove qualquer campo com letra maiúscula
-            value == null,
-      );
-
-      await _supabaseService.client
-          .from('usuarios_sistema')
-          .insert(data)
-          .timeout(_timeoutDuration);
-    } on TimeoutException {
-      throw ServerException('Timeout ao adicionar usuário. Tente novamente.');
-    } on PostgrestException catch (error) {
-      if (error.code == '23505') {
-        throw ServerException('Email já cadastrado');
-      }
-      if (error.code == '23503') {
+      final accessToken =
+          _supabaseService.client.auth.currentSession?.accessToken;
+      if (accessToken == null) {
         throw ServerException(
-          'Número de cadastro inválido. Verifique se o cadastro existe.',
+          'É necessário estar autenticado para criar um usuário.',
         );
       }
-      throw ServerException('Erro ao adicionar usuário: ${error.message}');
+
+      final response = await _supabaseService.client.functions
+          .invoke(
+            'create-system-user',
+            body: usuario.toCreateUserPayload(),
+            headers: {'Authorization': 'Bearer $accessToken'},
+          )
+          .timeout(_timeoutDuration);
+
+      if (response.status < 200 || response.status >= 300) {
+        throw ServerException(
+          'A criação do usuário e da conta de autenticação falhou.',
+        );
+      }
+    } on TimeoutException {
+      throw ServerException('Timeout ao adicionar usuário. Tente novamente.');
     } catch (error) {
-      throw ServerException('Erro inesperado: $error');
+      if (error is ServerException) rethrow;
+      throw ServerException(
+        'Erro ao criar usuário e conta de autenticação: $error',
+      );
     }
   }
 

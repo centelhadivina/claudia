@@ -94,10 +94,13 @@ class UsuarioSistemaController extends GetxController {
     }
   }
 
-  Future<void> salvar(UsuarioSistema usuario) async {
+  Future<bool> salvar(UsuarioSistema usuario) async {
     try {
       // Validar email único
-      final emailValido = await validarEmailUnico(usuario.email, idExcluir: usuario.id);
+      final emailValido = await validarEmailUnico(
+        usuario.email,
+        idExcluir: usuario.id,
+      );
       if (!emailValido) {
         Get.snackbar(
           'Erro de Validação',
@@ -106,11 +109,14 @@ class UsuarioSistemaController extends GetxController {
           backgroundColor: Get.theme.colorScheme.error,
           colorText: Get.theme.colorScheme.onError,
         );
-        return;
+        return false;
       }
 
       // Validar cadastro único
-      final cadastroValido = await validarCadastroUnico(usuario.numeroCadastro, idExcluir: usuario.id);
+      final cadastroValido = await validarCadastroUnico(
+        usuario.numeroCadastro,
+        idExcluir: usuario.id,
+      );
       if (!cadastroValido) {
         Get.snackbar(
           'Erro de Validação',
@@ -119,29 +125,43 @@ class UsuarioSistemaController extends GetxController {
           backgroundColor: Get.theme.colorScheme.error,
           colorText: Get.theme.colorScheme.onError,
         );
-        return;
+        return false;
       }
 
       isLoading.value = true;
       await repository.salvar(usuario);
-      await carregarTodos();
+      try {
+        await carregarTodos();
+      } catch (error) {
+        Get.snackbar(
+          'Usuário salvo',
+          'O cadastro foi concluído, mas a lista não pôde ser atualizada: $error',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return true;
+      }
       Get.snackbar(
         'Sucesso',
         'Usuário do sistema salvo com sucesso!',
         snackPosition: SnackPosition.BOTTOM,
       );
+      return true;
     } catch (e) {
       Get.snackbar(
         'Erro',
         'Erro ao salvar usuário: $e',
         snackPosition: SnackPosition.BOTTOM,
       );
+      return false;
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<bool> validarCadastroUnico(String numeroCadastro, {String? idExcluir}) async {
+  Future<bool> validarCadastroUnico(
+    String numeroCadastro, {
+    String? idExcluir,
+  }) async {
     final usuarioExistente = await buscarPorCadastro(numeroCadastro);
     if (usuarioExistente == null) return true;
     if (idExcluir != null && usuarioExistente.id == idExcluir) return true;

@@ -329,6 +329,29 @@ Ao invés de erros `Failed to fetch`.
 
 As quatro migrações de grupos, advertências e financeiro de 16 e 17/12/2026 já foram aplicadas no Supabase compartilhado com o Centelha. Não as reaplique nesse banco. Os scripts SQL em `test/` usam transações com rollback.
 
+## Criação de usuários do sistema
+
+A criação de usuário exige uma sessão válida de administrador ativo (nível 4).
+O app chama a Edge Function `create-system-user`, que cria a conta no Supabase
+Auth e o perfil em `public.usuarios_sistema`. A senha é enviada somente à
+função e não é gravada na tabela.
+
+Para habilitar o fluxo em um ambiente:
+
+1. Aplique a migração `supabase/migrations/20261217000300_usuarios_sistema_fields.sql`.
+2. Publique a função `supabase/functions/create-system-user` com o Supabase CLI:
+
+   ```bash
+   supabase functions deploy create-system-user
+   ```
+
+As chaves de API necessárias são fornecidas automaticamente ao ambiente da
+Edge Function pelo Supabase. Não é preciso cadastrá-las manualmente; nunca
+copie uma chave secreta para o app ou para o repositório.
+
+O cadastro só é considerado concluído quando Auth e o perfil forem criados. Se
+a gravação do perfil falhar, a função tenta remover a conta Auth recém-criada.
+
 ## Recuperação de senha por código
 
 Em Authentication → Email Templates → Reset Password, inclua o código no corpo do e-mail. O diálogo do app usa o e-mail cadastrado, mesmo quando o login é feito por número de cadastro. Confira se outros aplicativos usam o mesmo modelo antes de remover o link padrão.
