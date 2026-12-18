@@ -28,11 +28,25 @@ void main() {
       final controller = CadastroController(_UsuarioDatasource());
       await controller.carregarUsuarios();
 
-      await controller.pesquisar(numero: '53');
+      for (final numero in ['53', '0053']) {
+        await controller.pesquisar(numero: numero);
 
-      expect(controller.searchResults.map((usuario) => usuario.id).toList(), [
-        'target',
-      ]);
+        expect(controller.searchResults.map((usuario) => usuario.id).toList(), [
+          'target',
+        ]);
+      }
     },
   );
+
+  test('busca parte do nome sem diferenciar maiúsculas e minúsculas', () async {
+    final controller = CadastroController(_UsuarioDatasource());
+    await controller.carregarUsuarios();
+
+    await controller.pesquisar(nome: 'PESSOA');
+
+    expect(controller.searchResults.map((usuario) => usuario.id).toList(), [
+      'target',
+      'suffix',
+    ]);
+  });
 }

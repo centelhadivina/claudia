@@ -3,6 +3,16 @@ String normalizarParaBusca(String str) {
   return removerAcentos(str.toLowerCase().trim());
 }
 
+/// Normaliza números de cadastro sem confundir códigos alfanuméricos.
+String normalizarNumeroCadastro(String? cadastro) {
+  final valor = cadastro?.trim() ?? '';
+  if (valor.isEmpty) return '';
+  if (!RegExp(r'^\d+$').hasMatch(valor)) return valor.toUpperCase();
+
+  final semZerosIniciais = valor.replaceFirst(RegExp(r'^0+'), '');
+  return semZerosIniciais.isEmpty ? '0' : semZerosIniciais;
+}
+
 /// Utilitários para manipulação de strings
 
 /// Remove acentos e caracteres especiais de uma string

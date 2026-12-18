@@ -379,13 +379,6 @@ class CadastroController extends GetxController {
     errorMessage.value = '';
   }
 
-  String _normalizarNumeroCadastro(String? cadastro) {
-    if (cadastro == null || cadastro.isEmpty) return '';
-    final numero = cadastro.replaceAll(RegExp(r'[^0-9]'), '');
-    final semZerosIniciais = numero.replaceFirst(RegExp(r'^0+'), '');
-    return semZerosIniciais.isEmpty ? '0' : semZerosIniciais;
-  }
-
   @override
   void onInit() {
     super.onInit();
@@ -402,9 +395,10 @@ class CadastroController extends GetxController {
     searchResults.clear();
 
     if (numero != null && numero.isNotEmpty) {
-      final consulta = _normalizarNumeroCadastro(numero);
+      final consulta = normalizarNumeroCadastro(numero);
+      if (consulta.isEmpty) return;
       final resultado = usuarios.where((u) {
-        final cadastro = _normalizarNumeroCadastro(u.numeroCadastro);
+        final cadastro = normalizarNumeroCadastro(u.numeroCadastro);
         return cadastro == consulta;
       }).toList();
       searchResults.value = resultado;
