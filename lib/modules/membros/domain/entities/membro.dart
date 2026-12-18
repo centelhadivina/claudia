@@ -260,7 +260,9 @@ class Membro extends Equatable {
     String? justificativaQuartoDesligamento,
     DateTime? dataBatizado,
     String? padrinhoBatismo,
+    bool clearPadrinhoBatismo = false,
     String? madrinhaBatismo,
+    bool clearMadrinhaBatismo = false,
     DateTime? dataJogoOrixa,
     DateTime? primeiraCamarinha,
     DateTime? segundaCamarinha,
@@ -270,6 +272,9 @@ class Membro extends Equatable {
     String? grupoTrabalhoEspiritual,
     String? grupoTarefa,
     String? acaoSocial,
+    bool clearGrupoTrabalhoEspiritual = false,
+    bool clearGrupoTarefa = false,
+    bool clearAcaoSocial = false,
     String? cargoLideranca,
     String? primeiroOrixa,
     String? adjuntoPrimeiroOrixa,
@@ -347,8 +352,12 @@ class Membro extends Equatable {
           justificativaQuartoDesligamento ??
           this.justificativaQuartoDesligamento,
       dataBatizado: dataBatizado ?? this.dataBatizado,
-      padrinhoBatismo: padrinhoBatismo ?? this.padrinhoBatismo,
-      madrinhaBatismo: madrinhaBatismo ?? this.madrinhaBatismo,
+      padrinhoBatismo: clearPadrinhoBatismo
+          ? null
+          : padrinhoBatismo ?? this.padrinhoBatismo,
+      madrinhaBatismo: clearMadrinhaBatismo
+          ? null
+          : madrinhaBatismo ?? this.madrinhaBatismo,
       dataJogoOrixa: dataJogoOrixa ?? this.dataJogoOrixa,
       primeiraCamarinha: primeiraCamarinha ?? this.primeiraCamarinha,
       segundaCamarinha: segundaCamarinha ?? this.segundaCamarinha,
@@ -356,10 +365,11 @@ class Membro extends Equatable {
       dataCoroacaoSacerdote:
           dataCoroacaoSacerdote ?? this.dataCoroacaoSacerdote,
       atividadeEspiritual: atividadeEspiritual ?? this.atividadeEspiritual,
-      grupoTrabalhoEspiritual:
-          grupoTrabalhoEspiritual ?? this.grupoTrabalhoEspiritual,
-      grupoTarefa: grupoTarefa ?? this.grupoTarefa,
-      acaoSocial: acaoSocial ?? this.acaoSocial,
+      grupoTrabalhoEspiritual: clearGrupoTrabalhoEspiritual
+          ? null
+          : grupoTrabalhoEspiritual ?? this.grupoTrabalhoEspiritual,
+      grupoTarefa: clearGrupoTarefa ? null : grupoTarefa ?? this.grupoTarefa,
+      acaoSocial: clearAcaoSocial ? null : acaoSocial ?? this.acaoSocial,
       cargoLideranca: cargoLideranca ?? this.cargoLideranca,
       primeiroOrixa: primeiroOrixa ?? this.primeiroOrixa,
       adjuntoPrimeiroOrixa: adjuntoPrimeiroOrixa ?? this.adjuntoPrimeiroOrixa,

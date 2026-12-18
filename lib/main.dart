@@ -36,6 +36,7 @@ import 'modules/membros/presentation/pages/importar_membros_antigos_page.dart';
 import 'modules/membros/presentation/pages/incluir_membro_page.dart';
 import 'modules/membros/presentation/pages/pesquisar_membro_page.dart';
 import 'modules/membros/presentation/pages/relatorios_membro_page.dart';
+import 'modules/notificacoes_push/presentation/pages/notificacoes_push_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_classificacoes_mediunicas_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_dias_sessao_page.dart';
 import 'modules/organizacao/presentation/pages/gerenciar_nucleos_page.dart';
@@ -93,6 +94,10 @@ class MyApp extends StatelessWidget {
         getPages: [
           GetPage(name: '/financeiro', page: () => const FinanceiroPage()),
           GetPage(name: '/advertencias', page: () => const AdvertenciasPage()),
+          GetPage(
+            name: '/notificacoes-push',
+            page: () => const NotificacoesPushPage(),
+          ),
           GetPage(
             name: '/advertencias/nova',
             page: () => const AdvertenciasPage(nova: true),

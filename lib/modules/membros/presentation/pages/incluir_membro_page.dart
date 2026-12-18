@@ -37,6 +37,8 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
   final contato1Controller = TextEditingController();
   final contato2Controller = TextEditingController();
   final observacoesOrixaController = TextEditingController();
+  final padrinhoBatismoController = TextEditingController();
+  final madrinhaBatismoController = TextEditingController();
 
   // Dropdowns obrigatórios
   String? nucleoSelecionado;
@@ -422,13 +424,13 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
                 'Data do Batizado',
                 _formatarData(usuarioEncontrado!.dataBatismo),
               ),
-              _buildCampoTextoReadOnly(
-                'Padrinho de batismo',
-                usuarioEncontrado!.padrinhoBatismo ?? '-',
+              _buildCampoTexto(
+                controller: padrinhoBatismoController,
+                label: 'Padrinho de batismo',
               ),
-              _buildCampoTextoReadOnly(
-                'Madrinha de batismo',
-                usuarioEncontrado!.madrinhaBatismo ?? '-',
+              _buildCampoTexto(
+                controller: madrinhaBatismoController,
+                label: 'Madrinha de batismo',
               ),
               _buildCampoTextoReadOnly(
                 'Data do jogo de Orixá',
@@ -538,6 +540,8 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
     contato1Controller.dispose();
     contato2Controller.dispose();
     observacoesOrixaController.dispose();
+    padrinhoBatismoController.dispose();
+    madrinhaBatismoController.dispose();
     super.dispose();
   }
 
@@ -680,6 +684,8 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
     setState(() {
       cpfBuscado = true;
       usuarioEncontrado = usuario;
+      padrinhoBatismoController.text = usuario?.padrinhoBatismo ?? '';
+      madrinhaBatismoController.text = usuario?.madrinhaBatismo ?? '';
 
       if (usuario != null) {
         // Gera número de cadastro automático
@@ -780,8 +786,12 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
       justificativaQuartoDesligamento: justificativa4Selecionada,
       // Histórico Espiritual (preenchidos do cadastro)
       dataBatizado: usuarioEncontrado!.dataBatismo,
-      padrinhoBatismo: usuarioEncontrado!.padrinhoBatismo,
-      madrinhaBatismo: usuarioEncontrado!.madrinhaBatismo,
+      padrinhoBatismo: padrinhoBatismoController.text.trim().isNotEmpty
+          ? padrinhoBatismoController.text.trim()
+          : null,
+      madrinhaBatismo: madrinhaBatismoController.text.trim().isNotEmpty
+          ? madrinhaBatismoController.text.trim()
+          : null,
       dataJogoOrixa: usuarioEncontrado!.dataJogoOrixa,
       primeiraCamarinha: primeiraCamarinha,
       segundaCamarinha: segundaCamarinha,

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/membro_constants.dart';
-import '../../../../core/constants/grupo_acao_social_constants.dart';
-import '../../../../core/constants/grupo_tarefa_constants.dart';
+import '../../../grupos/data/datasources/gestao_grupo_datasource.dart';
+import '../../../grupos/domain/tipo_grupo.dart';
+import '../../../grupos/presentation/controllers/gestao_grupo_controller.dart';
+import '../../../organizacao/domain/entities/grupo.dart';
 import '../../domain/entities/membro.dart';
 import '../controllers/membro_controller.dart';
 
@@ -26,7 +28,7 @@ class _EditarMembroPageState extends State<EditarMembroPage> {
   @override
   void initState() {
     super.initState();
-    
+
     // Verifica se foi passado um número de cadastro via navegação
     final numeroCadastro = Get.arguments as String?;
     if (numeroCadastro != null && numeroCadastro.isNotEmpty) {
@@ -292,25 +294,26 @@ class _FormularioEdicaoPage extends StatefulWidget {
 }
 
 class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
+  static const _tiposGrupo = [
+    TipoGrupo.tarefa,
+    TipoGrupo.social,
+    TipoGrupo.espiritual,
+  ];
+
   final _formKey = GlobalKey<FormState>();
   final membroController = Get.find<MembroController>();
 
   late final TextEditingController contato1Controller;
   late final TextEditingController contato2Controller;
   late final TextEditingController observacoesOrixaController;
-  late final TextEditingController grupoTarefaController;
-  late final TextEditingController acaoSocialController;
-  late final TextEditingController cargoLiderancaController;
-   late TextEditingController primeiraCamController;
-   late TextEditingController segundaCamController;
-   late TextEditingController terceiraCamController;
-   late TextEditingController coroacaoController;
+  late final TextEditingController padrinhoBatismoController;
+  late final TextEditingController madrinhaBatismoController;
+  late final TextEditingController primeiraCamController;
+  late final TextEditingController segundaCamController;
+  late final TextEditingController terceiraCamController;
+  late final TextEditingController coroacaoController;
 
-   late String grupoTarefaSelecionado;
-   late String acaoSocialSelecionado;
-   late String cargoLiderancaSelecionado;
-
-   late final TextEditingController nomePrController;
+  late final TextEditingController nomePrController;
   late final TextEditingController nomeBaiController;
   late final TextEditingController nomeCabController;
   late final TextEditingController nomeMarController;
@@ -323,6 +326,16 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
   late String funcaoSelecionada;
   late String classificacaoSelecionada;
   late String diaSessaoSelecionado;
+
+  final Map<TipoGrupo, List<Grupo>> _gruposPorTipo = {
+    for (final tipo in _tiposGrupo) tipo: <Grupo>[],
+  };
+  final Map<TipoGrupo, Set<String>> _gruposSelecionados = {
+    for (final tipo in _tiposGrupo) tipo: <String>{},
+  };
+  bool _carregandoGrupos = true;
+  bool _salvando = false;
+  String? _erroCarregandoGrupos;
 
   // Datas (apenas exemplo, adicionar todas conforme necessário)
   DateTime? primeiraCamarinha;
@@ -386,27 +399,27 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
 
             const SizedBox(height: 24),
             _buildSecaoTitulo('GRUPOS E ATIVIDADES'),
-            _buildDropdown(
-              value: grupoTarefaSelecionado,
-              label: 'Grupo-Tarefa (Nota C)',
-              items: GrupoTarefaConstants.gruposOpcoes,
-              onChanged: (v) => setState(() => grupoTarefaSelecionado = v!),
-            ),
-            _buildDropdown(
-              value: acaoSocialSelecionado,
-              label: 'Grupo de Ação Social (Nota D)',
-              items: const ['Sem grupo de ação social', ...GrupoAcaoSocialConstants.gruposOpcoes],
-              onChanged: (v) => setState(() => acaoSocialSelecionado = v!),
-            ),
-            _buildDropdown(
-              value: cargoLiderancaSelecionado,
-              label: 'Cargo de Liderança (Nota L)',
-              items: MembroConstants.cargoLiderancaOpcoes,
-              onChanged: (v) => setState(() => cargoLiderancaSelecionado = v!),
-            ),
+            if (_carregandoGrupos)
+              const LinearProgressIndicator()
+            else if (_erroCarregandoGrupos != null)
+              TextButton.icon(
+                onPressed: _carregarGrupos,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Falha ao carregar grupos. Tentar novamente'),
+              )
+            else
+              for (final tipo in _tiposGrupo) _buildSeletorGrupos(tipo),
 
             const SizedBox(height: 24),
             _buildSecaoTitulo('HISTÓRICO ESPIRITUAL'),
+            _buildCampoTexto(
+              controller: padrinhoBatismoController,
+              label: 'Padrinho de batismo',
+            ),
+            _buildCampoTexto(
+              controller: madrinhaBatismoController,
+              label: 'Madrinha de batismo',
+            ),
             _buildCampoData(
               '1ª camarinha',
               primeiraCamarinha,
@@ -507,9 +520,15 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
                 ),
                 const SizedBox(width: 16),
                 ElevatedButton.icon(
-                  onPressed: _salvar,
-                  icon: const Icon(Icons.save),
-                  label: const Text('Salvar Alterações'),
+                  onPressed: _salvando || _carregandoGrupos ? null : _salvar,
+                  icon: _salvando
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(_salvando ? 'Salvando...' : 'Salvar Alterações'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
                     padding: const EdgeInsets.symmetric(
@@ -531,6 +550,8 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
     contato1Controller.dispose();
     contato2Controller.dispose();
     observacoesOrixaController.dispose();
+    padrinhoBatismoController.dispose();
+    madrinhaBatismoController.dispose();
     primeiraCamController.dispose();
     segundaCamController.dispose();
     terceiraCamController.dispose();
@@ -559,15 +580,12 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
     observacoesOrixaController = TextEditingController(
       text: m.observacoesOrixa,
     );
-    grupoTarefaSelecionado = GrupoTarefaConstants.gruposOpcoes.contains(m.grupoTarefa)
-        ? m.grupoTarefa ?? GrupoTarefaConstants.gruposOpcoes.last
-        : GrupoTarefaConstants.gruposOpcoes.last;
-    acaoSocialSelecionado = (['Sem grupo de ação social', ...GrupoAcaoSocialConstants.gruposOpcoes]).contains(m.acaoSocial)
-        ? m.acaoSocial ?? 'Sem grupo de ação social'
-        : 'Sem grupo de ação social';
-    cargoLiderancaSelecionado = MembroConstants.cargoLiderancaOpcoes.contains(m.cargoLideranca)
-        ? m.cargoLideranca ?? MembroConstants.cargoLiderancaOpcoes.last
-        : MembroConstants.cargoLiderancaOpcoes.last;
+    padrinhoBatismoController = TextEditingController(
+      text: m.padrinhoBatismo,
+    );
+    madrinhaBatismoController = TextEditingController(
+      text: m.madrinhaBatismo,
+    );
     primeiraCamController = TextEditingController(text: _formatarData(m.primeiraCamarinha));
     segundaCamController = TextEditingController(text: _formatarData(m.segundaCamarinha));
     terceiraCamController = TextEditingController(text: _formatarData(m.terceiraCamarinha));
@@ -590,6 +608,240 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
     segundaCamarinha = m.segundaCamarinha;
     terceiraCamarinha = m.terceiraCamarinha;
     dataCoroacaoSacerdote = m.dataCoroacaoSacerdote;
+    _carregarGrupos();
+  }
+
+  GestaoGrupoDatasource _datasourceGrupo(TipoGrupo tipo) =>
+      Get.find<GestaoGrupoController>(tag: tipo.codigo).repository.dados;
+
+  String? _valorLegado(Membro membro, TipoGrupo tipo) {
+    if (tipo == TipoGrupo.tarefa) return membro.grupoTarefa;
+    if (tipo == TipoGrupo.social) return membro.acaoSocial;
+    return membro.grupoTrabalhoEspiritual;
+  }
+
+  String? _valorGrupoParaCadastro(TipoGrupo tipo, Set<String> selecionados) {
+    final gruposSelecionados =
+        (_gruposPorTipo[tipo] ?? const <Grupo>[])
+            .where(
+              (grupo) => grupo.id != null && selecionados.contains(grupo.id),
+            )
+            .toList()
+          ..sort((a, b) => a.nome.compareTo(b.nome));
+    if (gruposSelecionados.isNotEmpty) return gruposSelecionados.first.nome;
+
+    final valorLegado = _valorLegado(widget.membro, tipo)?.trim();
+    if (valorLegado == null || valorLegado.isEmpty) return null;
+    final aindaExiste = (_gruposPorTipo[tipo] ?? const <Grupo>[]).any(
+      (grupo) => grupo.nome.trim().toLowerCase() == valorLegado.toLowerCase(),
+    );
+    return aindaExiste ? null : valorLegado;
+  }
+
+  Future<void> _carregarGrupos() async {
+    setState(() {
+      _carregandoGrupos = true;
+      _erroCarregandoGrupos = null;
+    });
+
+    try {
+      final membroId = widget.membro.id;
+      if (membroId == null || membroId.isEmpty) {
+        throw StateError('O cadastro do membro não possui um identificador.');
+      }
+
+      final resultados = await Future.wait(
+        _tiposGrupo.map((tipo) async {
+          final registros = await _datasourceGrupo(tipo).grupos();
+          return MapEntry(
+            tipo,
+            registros
+                .where((registro) => registro['tipo'] == tipo.codigo)
+                .map(Grupo.fromJson)
+                .toList(),
+          );
+        }),
+      );
+      final gruposPorTipo = Map<TipoGrupo, List<Grupo>>.fromEntries(resultados);
+      final gruposSelecionados = {
+        for (final tipo in _tiposGrupo) tipo: <String>{},
+      };
+
+      final vinculos = await _datasourceGrupo(
+        TipoGrupo.tarefa,
+      ).vinculosDoMembro(membroId);
+      for (final vinculo in vinculos) {
+        final registroGrupo = vinculo['grupos'];
+        if (registroGrupo is! Map) continue;
+        final grupo = Grupo.fromJson(Map<String, dynamic>.from(registroGrupo));
+        for (final tipo in _tiposGrupo) {
+          if (grupo.tipo != tipo.codigo || grupo.id == null) continue;
+          if (!gruposPorTipo[tipo]!.any((item) => item.id == grupo.id)) {
+            gruposPorTipo[tipo]!.add(grupo);
+          }
+          if (vinculo['ativo'] == true) {
+            gruposSelecionados[tipo]!.add(grupo.id!);
+          }
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _gruposPorTipo
+          ..clear()
+          ..addAll(gruposPorTipo);
+        _gruposSelecionados
+          ..clear()
+          ..addAll(gruposSelecionados);
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _erroCarregandoGrupos = error.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _carregandoGrupos = false);
+    }
+  }
+
+  Widget _buildSeletorGrupos(TipoGrupo tipo) {
+    final grupos = _gruposPorTipo[tipo] ?? const <Grupo>[];
+    final selecionados = _gruposSelecionados[tipo] ?? const <String>{};
+    final gruposSelecionados = grupos
+        .where((grupo) => grupo.id != null && selecionados.contains(grupo.id))
+        .toList();
+    final valorLegado = _valorLegado(widget.membro, tipo)?.trim();
+    final legadoSemGrupoCorrespondente =
+        valorLegado != null &&
+        valorLegado.isNotEmpty &&
+        !grupos.any(
+          (grupo) =>
+              grupo.nome.trim().toLowerCase() == valorLegado.toLowerCase(),
+        );
+    final legadoSemVinculoAtivo =
+        valorLegado != null &&
+        valorLegado.isNotEmpty &&
+        grupos.any(
+          (grupo) =>
+              grupo.nome.trim().toLowerCase() == valorLegado.toLowerCase(),
+        ) &&
+        gruposSelecionados.every(
+          (grupo) =>
+              grupo.nome.trim().toLowerCase() != valorLegado.toLowerCase(),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: tipo.titulo,
+          helperText: 'Selecione os grupos cadastrados em Gerenciar Grupos.',
+          border: const OutlineInputBorder(),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (gruposSelecionados.isEmpty)
+              const Text('Nenhum grupo selecionado')
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final grupo in gruposSelecionados)
+                    Chip(
+                      label: Text(grupo.nome),
+                      onDeleted: () => setState(
+                        () => _gruposSelecionados[tipo]!.remove(grupo.id),
+                      ),
+                    ),
+                ],
+              ),
+            if (legadoSemGrupoCorrespondente)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'O grupo antigo "$valorLegado" não está no catálogo e será preservado.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (legadoSemVinculoAtivo)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'O cadastro antigo aponta para "$valorLegado", mas não há vínculo ativo. Selecione-o para vinculá-lo novamente.',
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _abrirSeletorGrupos(tipo),
+                icon: const Icon(Icons.group_add_outlined),
+                label: Text('Selecionar grupos (${gruposSelecionados.length})'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _abrirSeletorGrupos(TipoGrupo tipo) async {
+    final grupos = _gruposPorTipo[tipo] ?? const <Grupo>[];
+    final selecionados = Set<String>.from(
+      _gruposSelecionados[tipo] ?? const <String>{},
+    );
+    final resultado = await showDialog<Set<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, atualizarDialogo) => AlertDialog(
+          title: Text('Selecionar ${tipo.titulo.toLowerCase()}'),
+          content: SizedBox(
+            width: 420,
+            height: 380,
+            child: grupos.isEmpty
+                ? const Center(child: Text('Nenhum grupo ativo cadastrado.'))
+                : ListView(
+                    children: [
+                      for (final grupo in grupos)
+                        CheckboxListTile(
+                          value:
+                              grupo.id != null &&
+                              selecionados.contains(grupo.id),
+                          title: Text(grupo.nome),
+                          onChanged: grupo.id == null
+                              ? null
+                              : (marcado) => atualizarDialogo(() {
+                                  if (marcado == true) {
+                                    selecionados.add(grupo.id!);
+                                  } else {
+                                    selecionados.remove(grupo.id);
+                                  }
+                                }),
+                        ),
+                    ],
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => atualizarDialogo(selecionados.clear),
+              child: const Text('Limpar'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, Set<String>.from(selecionados)),
+              child: const Text('Aplicar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (resultado != null && mounted) {
+      setState(() => _gruposSelecionados[tipo] = resultado);
+    }
   }
 
   Widget _buildCampoData(
@@ -735,10 +987,57 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
   }
 
   Future<void> _salvar() async {
+    if (_salvando) return;
     if (!_formKey.currentState!.validate()) {
       Get.snackbar('Atenção', 'Preencha todos os campos obrigatórios');
       return;
     }
+
+    if (_carregandoGrupos || _erroCarregandoGrupos != null) {
+      Get.snackbar(
+        'Grupos indisponíveis',
+        'Carregue a lista de grupos antes de salvar.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final membroId = widget.membro.id;
+    if (membroId == null || membroId.isEmpty) {
+      Get.snackbar(
+        'Erro',
+        'Não foi possível identificar o membro para sincronizar os grupos.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final gruposParaSalvar = {
+      for (final tipo in _tiposGrupo)
+        tipo: Set<String>.from(_gruposSelecionados[tipo] ?? const <String>{}),
+    };
+    if (gruposParaSalvar.values.any((grupos) => grupos.isNotEmpty) &&
+        statusSelecionado.trim().toUpperCase() != 'MEMBRO ATIVO') {
+      Get.snackbar(
+        'Atenção',
+        'Somente membros ativos podem participar dos grupos.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    final grupoTarefa = _valorGrupoParaCadastro(
+      TipoGrupo.tarefa,
+      gruposParaSalvar[TipoGrupo.tarefa]!,
+    );
+    final acaoSocial = _valorGrupoParaCadastro(
+      TipoGrupo.social,
+      gruposParaSalvar[TipoGrupo.social]!,
+    );
+    final grupoTrabalhoEspiritual = _valorGrupoParaCadastro(
+      TipoGrupo.espiritual,
+      gruposParaSalvar[TipoGrupo.espiritual]!,
+    );
 
     final membroAtualizado = widget.membro.copyWith(
       nucleo: nucleoSelecionado,
@@ -759,15 +1058,20 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
       observacoesOrixa: observacoesOrixaController.text.isNotEmpty
           ? observacoesOrixaController.text
           : null,
-      grupoTarefa: grupoTarefaSelecionado != GrupoTarefaConstants.gruposOpcoes.last
-          ? grupoTarefaSelecionado
+      padrinhoBatismo: padrinhoBatismoController.text.trim().isNotEmpty
+          ? padrinhoBatismoController.text.trim()
           : null,
-      acaoSocial: acaoSocialSelecionado != 'Sem grupo de ação social'
-          ? acaoSocialSelecionado
+      clearPadrinhoBatismo: padrinhoBatismoController.text.trim().isEmpty,
+      madrinhaBatismo: madrinhaBatismoController.text.trim().isNotEmpty
+          ? madrinhaBatismoController.text.trim()
           : null,
-      cargoLideranca: cargoLiderancaSelecionado != MembroConstants.cargoLiderancaOpcoes.last
-          ? cargoLiderancaSelecionado
-          : null,
+      clearMadrinhaBatismo: madrinhaBatismoController.text.trim().isEmpty,
+      grupoTarefa: grupoTarefa,
+      clearGrupoTarefa: grupoTarefa == null,
+      acaoSocial: acaoSocial,
+      clearAcaoSocial: acaoSocial == null,
+      grupoTrabalhoEspiritual: grupoTrabalhoEspiritual,
+      clearGrupoTrabalhoEspiritual: grupoTrabalhoEspiritual == null,
       nomePr: nomePrController.text.isNotEmpty ? nomePrController.text : null,
       nomeBai: nomeBaiController.text.isNotEmpty
           ? nomeBaiController.text
@@ -787,11 +1091,31 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
       nomePv: nomePvController.text.isNotEmpty ? nomePvController.text : null,
     );
 
+    setState(() => _salvando = true);
     try {
-      await membroController.atualizarMembro(membroAtualizado);
-      Get.back();
-    } catch (e) {
-      // Erro já tratado no controller
+      try {
+        await membroController.atualizarMembro(membroAtualizado);
+      } catch (_) {
+        return;
+      }
+
+      try {
+        await _datasourceGrupo(TipoGrupo.tarefa).sincronizarVinculosDoMembro(
+          membroId: membroId,
+          membroNome: membroAtualizado.nome,
+          nucleo: membroAtualizado.nucleo,
+          gruposSelecionados: gruposParaSalvar,
+        );
+        if (mounted) Get.back();
+      } catch (error) {
+        Get.snackbar(
+          'Grupos não sincronizados',
+          'O cadastro foi salvo, mas os vínculos dos grupos falharam: $error',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _salvando = false);
     }
   }
 

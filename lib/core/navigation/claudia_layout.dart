@@ -235,10 +235,12 @@ class AppSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final menuItems = AppMenus.menuItems
         .where(
-          (item) => item.temPermissao(
-            usuario.nivelAcesso,
-            financeiro: usuario.financeiro,
-          ),
+          (item) =>
+              (!item.requerUsuarioAtivo || usuario.ativo) &&
+              item.temPermissao(
+                usuario.nivelAcesso,
+                financeiro: usuario.financeiro,
+              ),
         )
         .toList();
 
@@ -491,6 +493,7 @@ class AppSidebar extends StatelessWidget {
   IconData _icon(String name) {
     return switch (name) {
       'payments' => Icons.payments_outlined,
+      'notifications' => Icons.notifications_outlined,
       'warning' => Icons.warning_amber_outlined,
       'person_add' => Icons.person_add_alt_1_outlined,
       'add_circle' => Icons.add_circle_outline,
