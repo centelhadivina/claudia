@@ -62,6 +62,13 @@ class AppMenus {
       ],
     ),
     const MenuItem(
+      title: 'Notificações Push (App)',
+      icon: 'notifications',
+      section: MenuSection.atendimento,
+      route: '/notificacoes-push',
+      requerUsuarioAtivo: true,
+    ),
+    const MenuItem(
       title: 'Financeiro',
       icon: 'payments',
       section: MenuSection.atendimento,
@@ -394,6 +401,7 @@ class MenuItem {
   final List<MenuItem>? subItems;
   final NivelAcesso? nivelRequerido;
   final bool somenteFinanceiro;
+  final bool requerUsuarioAtivo;
 
   const MenuItem({
     required this.title,
@@ -403,6 +411,7 @@ class MenuItem {
     this.subItems,
     this.nivelRequerido,
     this.somenteFinanceiro = false,
+    this.requerUsuarioAtivo = false,
   });
 
   bool temPermissao(NivelAcesso nivelUsuario, {bool financeiro = false}) {

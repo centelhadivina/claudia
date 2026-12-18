@@ -306,6 +306,8 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
   late final TextEditingController contato1Controller;
   late final TextEditingController contato2Controller;
   late final TextEditingController observacoesOrixaController;
+  late final TextEditingController padrinhoBatismoController;
+  late final TextEditingController madrinhaBatismoController;
   late final TextEditingController primeiraCamController;
   late final TextEditingController segundaCamController;
   late final TextEditingController terceiraCamController;
@@ -410,6 +412,14 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
 
             const SizedBox(height: 24),
             _buildSecaoTitulo('HISTÓRICO ESPIRITUAL'),
+            _buildCampoTexto(
+              controller: padrinhoBatismoController,
+              label: 'Padrinho de batismo',
+            ),
+            _buildCampoTexto(
+              controller: madrinhaBatismoController,
+              label: 'Madrinha de batismo',
+            ),
             _buildCampoData(
               '1ª camarinha',
               primeiraCamarinha,
@@ -540,6 +550,8 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
     contato1Controller.dispose();
     contato2Controller.dispose();
     observacoesOrixaController.dispose();
+    padrinhoBatismoController.dispose();
+    madrinhaBatismoController.dispose();
     primeiraCamController.dispose();
     segundaCamController.dispose();
     terceiraCamController.dispose();
@@ -567,6 +579,12 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
     );
     observacoesOrixaController = TextEditingController(
       text: m.observacoesOrixa,
+    );
+    padrinhoBatismoController = TextEditingController(
+      text: m.padrinhoBatismo,
+    );
+    madrinhaBatismoController = TextEditingController(
+      text: m.madrinhaBatismo,
     );
     primeiraCamController = TextEditingController(text: _formatarData(m.primeiraCamarinha));
     segundaCamController = TextEditingController(text: _formatarData(m.segundaCamarinha));
@@ -1040,6 +1058,14 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
       observacoesOrixa: observacoesOrixaController.text.isNotEmpty
           ? observacoesOrixaController.text
           : null,
+      padrinhoBatismo: padrinhoBatismoController.text.trim().isNotEmpty
+          ? padrinhoBatismoController.text.trim()
+          : null,
+      clearPadrinhoBatismo: padrinhoBatismoController.text.trim().isEmpty,
+      madrinhaBatismo: madrinhaBatismoController.text.trim().isNotEmpty
+          ? madrinhaBatismoController.text.trim()
+          : null,
+      clearMadrinhaBatismo: madrinhaBatismoController.text.trim().isEmpty,
       grupoTarefa: grupoTarefa,
       clearGrupoTarefa: grupoTarefa == null,
       acaoSocial: acaoSocial,

@@ -312,9 +312,8 @@ class MembroModel extends Membro {
       //   justificativaQuartoDesligamento,
       // ),
       'ritual_batismo': dataBatizado?.toIso8601String(),
-      // Padrinhos não existem no schema do banco
-      // 'padrinho_batismo': toUpperCaseOrNull(padrinhoBatismo),
-      // 'madrinha_batismo': toUpperCaseOrNull(madrinhaBatismo),
+      'padrinho_batismo': toUpperCaseOrNull(padrinhoBatismo),
+      'madrinha_batismo': toUpperCaseOrNull(madrinhaBatismo),
       'jogo_orixa': dataJogoOrixa?.toIso8601String(),
       'primeira_camarinha': primeiraCamarinha?.toIso8601String(),
       'segunda_camarinha': segundaCamarinha?.toIso8601String(),

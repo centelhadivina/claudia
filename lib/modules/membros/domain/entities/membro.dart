@@ -260,7 +260,9 @@ class Membro extends Equatable {
     String? justificativaQuartoDesligamento,
     DateTime? dataBatizado,
     String? padrinhoBatismo,
+    bool clearPadrinhoBatismo = false,
     String? madrinhaBatismo,
+    bool clearMadrinhaBatismo = false,
     DateTime? dataJogoOrixa,
     DateTime? primeiraCamarinha,
     DateTime? segundaCamarinha,
@@ -350,8 +352,12 @@ class Membro extends Equatable {
           justificativaQuartoDesligamento ??
           this.justificativaQuartoDesligamento,
       dataBatizado: dataBatizado ?? this.dataBatizado,
-      padrinhoBatismo: padrinhoBatismo ?? this.padrinhoBatismo,
-      madrinhaBatismo: madrinhaBatismo ?? this.madrinhaBatismo,
+      padrinhoBatismo: clearPadrinhoBatismo
+          ? null
+          : padrinhoBatismo ?? this.padrinhoBatismo,
+      madrinhaBatismo: clearMadrinhaBatismo
+          ? null
+          : madrinhaBatismo ?? this.madrinhaBatismo,
       dataJogoOrixa: dataJogoOrixa ?? this.dataJogoOrixa,
       primeiraCamarinha: primeiraCamarinha ?? this.primeiraCamarinha,
       segundaCamarinha: segundaCamarinha ?? this.segundaCamarinha,

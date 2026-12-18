@@ -29,6 +29,7 @@ import '../../modules/membros/data/datasources/membro_datasource.dart';
 import '../../modules/membros/data/datasources/membro_supabase_datasource.dart';
 import '../../modules/membros/data/repositories/membro_repository.dart';
 import '../../modules/membros/presentation/controllers/membro_controller.dart';
+import '../../modules/notificacoes_push/data/notificacoes_push_supabase.dart';
 import '../../modules/organizacao/data/datasources/nucleo_datasource.dart';
 import '../../modules/organizacao/data/datasources/organizacao_centelha_datasource.dart';
 import '../../modules/organizacao/data/repositories/organizacao_centelha_repository.dart';
@@ -54,6 +55,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<AdvertenciasRepository>(
     () => AdvertenciasSupabase(sl()),
+  );
+  sl.registerLazySingleton<NotificacoesPushSupabase>(
+    () => NotificacoesPushSupabase(sl()),
   );
 
   // ============ AUTH ============
