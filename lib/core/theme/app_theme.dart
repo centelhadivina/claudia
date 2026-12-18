@@ -34,10 +34,34 @@ class AppTheme {
 
     // App Bar
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       foregroundColor: AppColors.foreground,
       elevation: 0,
       centerTitle: false,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: 64,
+      shape: Border(bottom: BorderSide(color: AppColors.border)),
+    ),
+
+    textTheme: const TextTheme(
+      headlineMedium: TextStyle(
+        color: AppColors.foreground,
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+      ),
+      titleLarge: TextStyle(
+        color: AppColors.foreground,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: TextStyle(color: AppColors.foreground, fontSize: 16),
+      bodyMedium: TextStyle(color: AppColors.foreground, fontSize: 14),
+      bodySmall: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+      labelLarge: TextStyle(
+        color: AppColors.foreground,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
     ),
 
     // Card
@@ -66,6 +90,10 @@ class AppTheme {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMd),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(radiusMd),
+        borderSide: const BorderSide(color: AppColors.destructive, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMd),

@@ -11,10 +11,7 @@ class UsuarioListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cadastro de Usuários'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Cadastro de Usuários')),
       body: BlocConsumer<UsuarioBloc, UsuarioState>(
         listener: (context, state) {
           if (state is UsuarioError) {
@@ -47,9 +44,7 @@ class UsuarioListPage extends StatelessWidget {
 
           if (state is UsuariosLoaded) {
             if (state.usuarios.isEmpty) {
-              return const Center(
-                child: Text('Nenhum usuário cadastrado'),
-              );
+              return const Center(child: Text('Nenhum usuário cadastrado'));
             }
 
             return ListView.builder(
@@ -69,13 +64,17 @@ class UsuarioListPage extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (usuario.email != null)
-                          Text(usuario.email!),
+                        if (usuario.email != null) Text(usuario.email!),
                         if (usuario.telefoneCelular != null)
                           Text(usuario.telefoneCelular!),
                         if (usuario.numeroCadastro != null)
-                          Text('N° ${usuario.numeroCadastro}', 
-                            style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                          Text(
+                            'N° ${usuario.numeroCadastro}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
+                          ),
                       ],
                     ),
                     trailing: Row(

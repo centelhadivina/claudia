@@ -4,36 +4,36 @@ import 'package:flutter/material.dart';
 /// Paleta de cores baseada no tema Umbanda
 class AppColors {
   // Light Theme Colors
-  static const Color background = Color(0xFFF8F5F1); // Bege claro
+  static const Color background = Color(0xFFF5F7F6);
 
-  static const Color foreground = Color(0xFF262220); // Marrom escuro
-  static const Color card = Color(0xfffffffff); // Branco
+  static const Color foreground = Color(0xFF1F2937);
+  static const Color card = Color(0xFFFFFFFF);
 
-  static const Color cardForeground = Color(0xFF262220);
-  static const Color primary = Color(0xFF75B87A); // Verde Umbanda
+  static const Color cardForeground = Color(0xFF1F2937);
+  static const Color primary = Color(0xFF187A43);
 
   static const Color primaryForeground = Color(0xFFFFFFFF);
   static const Color secondary = Color(0xFFC67D55); // Terracota
 
   static const Color secondaryForeground = Color(0xFFFFFFFF);
-  static const Color muted = Color(0xFFEEEBE5); // Bege médio
+  static const Color muted = Color(0xFFE5F5E9);
 
-  static const Color mutedForeground = Color(0xFF666261);
+  static const Color mutedForeground = Color(0xFF64748B);
   static const Color accent = Color(0xFFF5C242); // Dourado
 
-  static const Color accentForeground = Color(0xFF262220);
-  static const Color destructive = Color(0xFFE66767); // Vermelho
+  static const Color accentForeground = Color(0xFF1F2937);
+  static const Color destructive = Color(0xFFDC2626);
 
   static const Color destructiveForeground = Color(0xFFFAFAFA);
-  static const Color border = Color(0xFFE5E3E1);
+  static const Color border = Color(0xFFE2E8F0);
 
-  static const Color input = Color(0xFFE5E3E1);
+  static const Color input = Color(0xFFFFFFFF);
   static const Color ring = Color(0xFFD9A31A); // Dourado escuro
   // Umbanda Theme Colors
-  static const Color umbandaGreen = Color(0xFF75B87A);
+  static const Color umbandaGreen = Color(0xFF187A43);
 
-  static const Color umbandaGreenLight = Color(0xFFA3C9A8);
-  static const Color umbandaGreenDark = Color(0xFF4D8A51);
+  static const Color umbandaGreenLight = Color(0xFFE5F5E9);
+  static const Color umbandaGreenDark = Color(0xFF105C32);
   static const Color umbandaYellow = Color(0xFFF5C242);
 
   static const Color umbandaYellowLight = Color(0xFFF9D99A);

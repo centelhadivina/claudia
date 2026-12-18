@@ -3,8 +3,9 @@ import '../../modules/auth/domain/entities/usuario_sistema.dart';
 class AppMenus {
   static final List<MenuItem> menuItems = [
     MenuItem(
-      title: 'CADASTROS',
+      title: 'Cadastros',
       icon: 'person_add',
+      section: MenuSection.atendimento,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -32,8 +33,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'MEMBROS DA CENTELHA',
+      title: 'Membros da Centelha',
       icon: 'people',
+      section: MenuSection.atendimento,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -60,14 +62,16 @@ class AppMenus {
       ],
     ),
     const MenuItem(
-      title: 'FINANCEIRO',
+      title: 'Financeiro',
       icon: 'payments',
+      section: MenuSection.atendimento,
       route: '/financeiro',
       somenteFinanceiro: true,
     ),
     MenuItem(
-      title: 'ADVERTÊNCIAS E SUSPENSÕES',
+      title: 'Advertências e suspensões',
       icon: 'warning',
+      section: MenuSection.atendimento,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -83,8 +87,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'HISTÓRICO DE CONSULTAS',
+      title: 'Histórico de consultas',
       icon: 'history',
+      section: MenuSection.atendimento,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -105,8 +110,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'GRUPOS-TAREFAS',
+      title: 'Grupos-tarefas',
       icon: 'group_work',
+      section: MenuSection.gruposAtividades,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -122,8 +128,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'GRUPOS DE AÇÕES SOCIAIS',
+      title: 'Grupos de ações sociais',
       icon: 'volunteer_activism',
+      section: MenuSection.gruposAtividades,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -139,8 +146,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'GRUPOS DE TRABALHOS ESPIRITUAIS',
+      title: 'Grupos de trabalhos espirituais',
       icon: 'psychology',
+      section: MenuSection.gruposAtividades,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -156,8 +164,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'SACRAMENTOS',
+      title: 'Sacramentos',
       icon: 'church',
+      section: MenuSection.gruposAtividades,
       nivelRequerido: NivelAcesso.nivel3,
       subItems: [
         const MenuItem(
@@ -193,8 +202,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'CURSOS E TREINAMENTOS',
+      title: 'Cursos e treinamentos',
       icon: 'school',
+      section: MenuSection.gruposAtividades,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -225,8 +235,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'SISTEMA DE PONTO',
+      title: 'Sistema de ponto',
       icon: 'star',
+      section: MenuSection.administracao,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -257,8 +268,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'ORGANIZAÇÃO DA CENTELHA',
+      title: 'Organização da Centelha',
       icon: 'corporate_fare',
+      section: MenuSection.administracao,
       nivelRequerido: NivelAcesso.nivel2,
       subItems: [
         const MenuItem(
@@ -329,8 +341,9 @@ class AppMenus {
       ],
     ),
     MenuItem(
-      title: 'USUÁRIOS DO SISTEMA',
+      title: 'Usuários do sistema',
       icon: 'admin_panel_settings',
+      section: MenuSection.administracao,
       nivelRequerido: NivelAcesso.nivel4,
       subItems: [
         const MenuItem(
@@ -363,9 +376,20 @@ class AppMenus {
   ];
 }
 
+enum MenuSection {
+  atendimento('ATENDIMENTO'),
+  gruposAtividades('GRUPOS E ATIVIDADES'),
+  administracao('ADMINISTRAÇÃO');
+
+  const MenuSection(this.title);
+
+  final String title;
+}
+
 class MenuItem {
   final String title;
   final String icon;
+  final MenuSection? section;
   final String? route;
   final List<MenuItem>? subItems;
   final NivelAcesso? nivelRequerido;
@@ -374,6 +398,7 @@ class MenuItem {
   const MenuItem({
     required this.title,
     required this.icon,
+    this.section,
     this.route,
     this.subItems,
     this.nivelRequerido,
