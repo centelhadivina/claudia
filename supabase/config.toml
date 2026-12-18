@@ -1,3 +1,6 @@
 [auth.email.template.recovery]
 subject = "Código de recuperação de senha do Centelha"
 content_path = "./supabase/templates/recovery.html"
+
+[functions.create-system-user]
+verify_jwt = true

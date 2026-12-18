@@ -14,26 +14,27 @@ class AuthSupabaseDatasource implements AuthDatasource {
   Future<UsuarioSistemaModel> login(String emailOrLogin, String senha) async {
     try {
       // Para compatibilidade, aceita email ou login
-      String email = emailOrLogin;
-      
+      final login = emailOrLogin.trim();
+      String email = login;
+
       // Se não parece ser email, buscar email pelo login
-      if (!emailOrLogin.contains('@')) {
+      if (!login.contains('@')) {
         final userData = await _supabaseService.client
             .from('usuarios_sistema')
             .select('email')
-            .eq('numero_cadastro', emailOrLogin)
+            .eq('numero_cadastro', login)
             .maybeSingle();
-        
+
         if (userData != null) {
           email = userData['email'] as String;
         }
+      } else {
+        email = login.toLowerCase();
       }
 
       // 1. Autenticar com Supabase Auth
-      final authResponse = await _supabaseService.client.auth.signInWithPassword(
-        email: email,
-        password: senha,
-      );
+      final authResponse = await _supabaseService.client.auth
+          .signInWithPassword(email: email, password: senha);
 
       if (authResponse.user == null) {
         throw Exception('Falha na autenticação');
@@ -55,7 +56,7 @@ class AuthSupabaseDatasource implements AuthDatasource {
       // 4. Converter para UsuarioSistemaModel
       final nivelPermissao = userData['nivel_permissao'] as int;
       final nivelAcesso = NivelAcesso.values[(nivelPermissao - 1).clamp(0, 3)];
-      
+
       return UsuarioSistemaModel(
         id: userData['id'] as String,
         nome: userData['nome'] as String,

@@ -65,13 +65,26 @@ class UsuarioSistemaModel extends UsuarioSistema {
       'nome': nome,
       'username': username,
       'email': email,
-      if (id.isEmpty && senha.isNotEmpty) 'senha_hash': senha,
       'nivel_permissao': nivelPermissao,
       'financeiro': financeiro,
       'ativo': ativo,
       'ultimo_acesso': ultimoAcesso?.toIso8601String(),
       'created_at': dataCriacao.toIso8601String(),
       'updated_at': dataUltimaAlteracao?.toIso8601String(),
+      'observacoes': observacoes,
+    };
+  }
+
+  Map<String, dynamic> toCreateUserPayload() {
+    return {
+      'numero_cadastro': numeroCadastro.isEmpty ? null : numeroCadastro,
+      'nome': nome,
+      'username': username,
+      'email': email,
+      'password': senha,
+      'nivel_permissao': nivelPermissao,
+      'financeiro': financeiro,
+      'ativo': ativo,
       'observacoes': observacoes,
     };
   }

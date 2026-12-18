@@ -31,6 +31,7 @@ class _GerenciarUsuarioSistemaPageState
   int? nivelPermissaoSelecionado;
   bool ativoSelecionado = true;
   bool financeiro = false;
+  bool _salvando = false;
   UsuarioSistema? usuarioEditando;
 
   bool _obscureSenha = true;
@@ -163,8 +164,9 @@ class _GerenciarUsuarioSistemaPageState
                                     ? Icons.visibility
                                     : Icons.visibility_off,
                               ),
-                              onPressed: () =>
-                                  setState(() => _obscureSenha = !_obscureSenha),
+                              onPressed: () => setState(
+                                () => _obscureSenha = !_obscureSenha,
+                              ),
                             ),
                           ),
                           obscureText: _obscureSenha,
@@ -238,10 +240,20 @@ class _GerenciarUsuarioSistemaPageState
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: _salvar,
-                          icon: const Icon(Icons.save),
+                          onPressed: _salvando ? null : _salvar,
+                          icon: _salvando
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save),
                           label: Text(
-                            usuarioEditando == null
+                            _salvando
+                                ? 'Salvando...'
+                                : usuarioEditando == null
                                 ? 'Criar Usuário'
                                 : 'Atualizar Usuário',
                           ),
@@ -494,7 +506,8 @@ class _GerenciarUsuarioSistemaPageState
     });
   }
 
-  void _salvar() async {
+  Future<void> _salvar() async {
+    if (_salvando) return;
     if (!_formKey.currentState!.validate()) return;
 
     if (nivelPermissaoSelecionado == null) {
@@ -527,7 +540,12 @@ class _GerenciarUsuarioSistemaPageState
           : _observacoesController.text.trim(),
     );
 
-    await usuarioSistemaController.salvar(usuario);
-    _novoUsuario();
+    setState(() => _salvando = true);
+    try {
+      final salvo = await usuarioSistemaController.salvar(usuario);
+      if (salvo && mounted) _novoUsuario();
+    } finally {
+      if (mounted) setState(() => _salvando = false);
+    }
   }
 }
