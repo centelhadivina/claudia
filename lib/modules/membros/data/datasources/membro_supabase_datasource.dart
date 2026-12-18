@@ -51,7 +51,7 @@ class MembroSupabaseDatasource implements MembroDatasource {
           .from('membros_historico')
           .update(data)
           .eq('id', membro.id!);
-      
+
       final index = _cache.indexWhere((m) => m.id == membro.id);
       if (index != -1) {
         _cache[index] = membro;
@@ -81,12 +81,17 @@ class MembroSupabaseDatasource implements MembroDatasource {
     print('🔍 [MEMBROS DATASOURCE] Buscando membro por número: "$numero"');
     print('📊 [MEMBROS DATASOURCE] Cache tem ${_cache.length} membros');
 
+    final numeroNormalizado = normalizarNumeroCadastro(numero);
+    if (numeroNormalizado.isEmpty) return null;
+
     final resultado = _cache.cast<MembroModel?>().firstWhere(
       (m) {
-        final match = m?.numeroCadastro == numero;
+        final match =
+            m != null &&
+            normalizarNumeroCadastro(m.numeroCadastro) == numeroNormalizado;
         if (match) {
           print(
-            '✅ [MEMBROS DATASOURCE] Encontrado: ${m?.nome} (${m?.numeroCadastro})',
+            '✅ [MEMBROS DATASOURCE] Encontrado: ${m.nome} (${m.numeroCadastro})',
           );
         }
         return match;

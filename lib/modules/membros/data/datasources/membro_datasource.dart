@@ -127,8 +127,13 @@ class MembroDatasourceImpl implements MembroDatasource {
 
   @override
   MembroModel? getMembroPorNumero(String numero) {
+    final numeroNormalizado = normalizarNumeroCadastro(numero);
+    if (numeroNormalizado.isEmpty) return null;
+
     try {
-      return _membros.firstWhere((m) => m.numeroCadastro == numero);
+      return _membros.firstWhere(
+        (m) => normalizarNumeroCadastro(m.numeroCadastro) == numeroNormalizado,
+      );
     } catch (e) {
       return null;
     }
