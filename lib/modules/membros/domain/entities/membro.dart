@@ -270,6 +270,9 @@ class Membro extends Equatable {
     String? grupoTrabalhoEspiritual,
     String? grupoTarefa,
     String? acaoSocial,
+    bool clearGrupoTrabalhoEspiritual = false,
+    bool clearGrupoTarefa = false,
+    bool clearAcaoSocial = false,
     String? cargoLideranca,
     String? primeiroOrixa,
     String? adjuntoPrimeiroOrixa,
@@ -356,10 +359,11 @@ class Membro extends Equatable {
       dataCoroacaoSacerdote:
           dataCoroacaoSacerdote ?? this.dataCoroacaoSacerdote,
       atividadeEspiritual: atividadeEspiritual ?? this.atividadeEspiritual,
-      grupoTrabalhoEspiritual:
-          grupoTrabalhoEspiritual ?? this.grupoTrabalhoEspiritual,
-      grupoTarefa: grupoTarefa ?? this.grupoTarefa,
-      acaoSocial: acaoSocial ?? this.acaoSocial,
+      grupoTrabalhoEspiritual: clearGrupoTrabalhoEspiritual
+          ? null
+          : grupoTrabalhoEspiritual ?? this.grupoTrabalhoEspiritual,
+      grupoTarefa: clearGrupoTarefa ? null : grupoTarefa ?? this.grupoTarefa,
+      acaoSocial: clearAcaoSocial ? null : acaoSocial ?? this.acaoSocial,
       cargoLideranca: cargoLideranca ?? this.cargoLideranca,
       primeiroOrixa: primeiroOrixa ?? this.primeiroOrixa,
       adjuntoPrimeiroOrixa: adjuntoPrimeiroOrixa ?? this.adjuntoPrimeiroOrixa,
