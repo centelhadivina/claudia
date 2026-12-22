@@ -1,11 +1,5 @@
 /// Constantes para o módulo de Membros da CENTELHA
 class MembroConstants {
-  // Núcleos
-  static const List<String> nucleoOpcoes = [
-    '001 - Casa do Caboclo Ubirajara',
-    '002 - Casa de Pai Oxalá',
-  ];
-
   // Status
   static const List<String> statusOpcoes = [
     'Estagiário',
@@ -17,7 +11,8 @@ class MembroConstants {
   static const List<String> funcaoOpcoes = [
     'Médium',
     'Cambono',
-    'Curimbeiro',
+    'Dirigente'
+        'Curimbeiro',
     'Tarefeiro',
   ];
 
@@ -33,7 +28,7 @@ class MembroConstants {
     'Grau rosa 1',
     'Grau rosa 2',
     'Grau rosa 3',
-    'Grau mirim',
+    'Centelhinha',
     'Dirigente',
     'Sem classificação',
   ];
@@ -41,23 +36,23 @@ class MembroConstants {
   // Dia de Sessão
   static const List<String> diaSessaoOpcoes = [
     'Terça-feira',
-    'Terça-feira (OJU)',
+    'Terça-feira(OJU)',
     'Quarta-feira',
     'Sexta-feira',
     'Sábado',
-    'Sábado (Centelhinha)',
+    'Sábado(Centelhinha)',
     'Flutuante',
     'Tarefeiro',
   ];
 
   // Cargo de Liderança
   static const List<String> cargoLiderancaOpcoes = [
-    'Coordenador de Núcleo',
-    'Coordenador de Grupo',
-    'Líder de Equipe',
-    'Secretário',
-    'Tesoureiro',
-    'Zelador de Patrimônio',
+    'Diretor vice presidente',
+    'Lider Grupo Tarefa',
+    'Líder Ação social',
+    'Diretor Secretário',
+    'Diretor Tesoureiro',
+    'Diretor de Patrimônio',
     'Sem cargo de liderança',
   ];
 
@@ -92,7 +87,7 @@ class MembroConstants {
     'Oxalá',
     'Oxumarê',
     'Obá',
-    'Euá',
+    'Ewá',
     'Logunedé',
   ];
 }

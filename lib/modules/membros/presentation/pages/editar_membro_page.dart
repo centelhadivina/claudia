@@ -6,6 +6,7 @@ import '../../../grupos/data/datasources/gestao_grupo_datasource.dart';
 import '../../../grupos/domain/tipo_grupo.dart';
 import '../../../grupos/presentation/controllers/gestao_grupo_controller.dart';
 import '../../../organizacao/domain/entities/grupo.dart';
+import '../../../organizacao/presentation/controllers/nucleo_controller.dart';
 import '../../domain/entities/membro.dart';
 import '../controllers/membro_controller.dart';
 
@@ -302,6 +303,7 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
 
   final _formKey = GlobalKey<FormState>();
   final membroController = Get.find<MembroController>();
+  final nucleoController = Get.find<NucleoController>();
 
   late final TextEditingController contato1Controller;
   late final TextEditingController contato2Controller;
@@ -356,12 +358,30 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
           padding: const EdgeInsets.all(16),
           children: [
             _buildSecaoTitulo('INFORMAÇÕES ORGANIZACIONAIS'),
-            _buildDropdown(
-              value: nucleoSelecionado,
-              label: 'Núcleo *',
-              items: MembroConstants.nucleoOpcoes,
-              onChanged: (v) => setState(() => nucleoSelecionado = v!),
-            ),
+            Obx(() {
+              final nucleos = nucleoController.nucleos
+                  .where((nucleo) => nucleo.ativo)
+                  .map((nucleo) => '${nucleo.cod} - ${nucleo.nome}')
+                  .toList();
+              final codigoAtual = nucleoSelecionado.split(' - ').first;
+              final nucleoAtual = nucleos.firstWhere(
+                (nucleo) => nucleo.split(' - ').first == codigoAtual,
+                orElse: () => '',
+              );
+              if (nucleoAtual.isEmpty && nucleoSelecionado.isNotEmpty) {
+                nucleos.add(nucleoSelecionado);
+              }
+
+              return KeyedSubtree(
+                key: ValueKey(nucleos.join('|')),
+                child: _buildDropdown(
+                  value: nucleoAtual.isEmpty ? nucleoSelecionado : nucleoAtual,
+                  label: 'Núcleo *',
+                  items: nucleos,
+                  onChanged: (v) => setState(() => nucleoSelecionado = v!),
+                ),
+              );
+            }),
             _buildDropdown(
               value: statusSelecionado,
               label: 'Status *',
@@ -570,6 +590,7 @@ class _FormularioEdicaoPageState extends State<_FormularioEdicaoPage> {
   void initState() {
     super.initState();
     final m = widget.membro;
+    nucleoController.carregarNucleos(apenasAtivos: true);
 
     contato1Controller = TextEditingController(
       text: m.primeiroContatoEmergencia,

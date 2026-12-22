@@ -5,6 +5,7 @@ import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import '../../../../core/constants/membro_constants.dart';
 import '../../../cadastro/domain/entities/usuario.dart';
 import '../../../cadastro/presentation/controllers/cadastro_controller.dart';
+import '../../../organizacao/presentation/controllers/nucleo_controller.dart';
 import '../../domain/entities/membro.dart';
 import '../controllers/membro_controller.dart';
 
@@ -21,6 +22,7 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
   final _formKey = GlobalKey<FormState>();
   final cadastroController = Get.find<CadastroController>();
   final membroController = Get.find<MembroController>();
+  final nucleoController = Get.find<NucleoController>();
 
   // Passo 1: Buscar CPF
   final cpfController = TextEditingController();
@@ -77,6 +79,12 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
   String? justificativa3Selecionada;
   String? condicao4Selecionada;
   String? justificativa4Selecionada;
+
+  @override
+  void initState() {
+    super.initState();
+    nucleoController.carregarNucleos(apenasAtivos: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,13 +217,46 @@ class _IncluirMembroPageState extends State<IncluirMembroPage> {
                 readOnly: true,
                 hint: 'Gerado automaticamente',
               ),
-              _buildDropdown(
-                value: nucleoSelecionado,
-                label: 'Núcleo *',
-                items: MembroConstants.nucleoOpcoes,
-                onChanged: (v) => setState(() => nucleoSelecionado = v),
-                validator: (v) => v == null ? 'Campo obrigatório' : null,
-              ),
+              Obx(() {
+                final nucleos = nucleoController.nucleos
+                    .where((nucleo) => nucleo.ativo)
+                    .map((nucleo) => '${nucleo.cod} - ${nucleo.nome}')
+                    .toList();
+
+                if (nucleos.isEmpty) {
+                  final mensagem = nucleoController.isLoading.value
+                      ? 'Carregando núcleos...'
+                      : nucleoController.errorMessage.value.isNotEmpty
+                      ? 'Falha ao carregar núcleos'
+                      : 'Nenhum núcleo ativo cadastrado';
+
+                  return FormField<String>(
+                    validator: (_) => 'Nenhum núcleo disponível',
+                    builder: (state) => Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: 'Núcleo *',
+                          border: const OutlineInputBorder(),
+                          errorText: state.errorText,
+                        ),
+                        child: Text(mensagem),
+                      ),
+                    ),
+                  );
+                }
+
+                return KeyedSubtree(
+                  key: ValueKey(nucleos.join('|')),
+                  child: _buildDropdown(
+                    value: nucleoSelecionado,
+                    label: 'Núcleo *',
+                    items: nucleos,
+                    onChanged: (v) => setState(() => nucleoSelecionado = v),
+                    validator: (v) => v == null ? 'Campo obrigatório' : null,
+                  ),
+                );
+              }),
               _buildDropdown(
                 value: statusSelecionado,
                 label: 'Status *',

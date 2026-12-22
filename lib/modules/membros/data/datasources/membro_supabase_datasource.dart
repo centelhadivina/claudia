@@ -144,22 +144,34 @@ class MembroSupabaseDatasource implements MembroDatasource {
 
     try {
       print('🔍 [MEMBROS DATASOURCE] Consultando tabela membros_historico...');
-      final response = await _supabaseService.client
-          .from('membros_historico')
-          .select()
-          .order('nome', ascending: true);
+      const tamanhoPagina = 100;
+      final membros = <MembroModel>[];
+      var inicio = 0;
 
-      _cache.clear();
-      _cache.addAll(
-        (response as List).map((json) => MembroModel.fromJson(json)).toList(),
-      );
+      while (true) {
+        final response = await _supabaseService.client
+            .from('membros_historico')
+            .select()
+            .order('nome', ascending: true)
+            .order('id')
+            .range(inicio, inicio + tamanhoPagina - 1);
+        final pagina = (response as List).cast<Map<String, dynamic>>();
+
+        membros.addAll(pagina.map(MembroModel.fromJson));
+        if (pagina.isEmpty) break;
+        inicio += pagina.length;
+      }
+
+      _cache
+        ..clear()
+        ..addAll(membros);
       _cacheCarregado = true;
       print(
         '✅ [MEMBROS DATASOURCE] ${_cache.length} membros carregados do Supabase',
       );
     } catch (e) {
       print('❌ [MEMBROS DATASOURCE] Erro ao carregar: $e');
-      // Cache não carregado, retornará lista vazia
+      throw ServerException('Erro ao carregar membros: $e');
     }
   }
 
