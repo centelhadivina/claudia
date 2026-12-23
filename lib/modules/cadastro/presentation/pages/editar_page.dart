@@ -807,6 +807,11 @@ class _EditarPageState extends State<EditarPage> {
     required void Function(String?) onChanged,
     String? Function(String?)? validator,
   }) {
+    final opcoes = items.toSet().toList();
+    if (value != null && !opcoes.contains(value)) {
+      opcoes.add(value);
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
@@ -815,7 +820,7 @@ class _EditarPageState extends State<EditarPage> {
           labelText: label,
           border: const OutlineInputBorder(),
         ),
-        items: items.map((item) {
+        items: opcoes.map((item) {
           return DropdownMenuItem(value: item, child: Text(item));
         }).toList(),
         onChanged: onChanged,
