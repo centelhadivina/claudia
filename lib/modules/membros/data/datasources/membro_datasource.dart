@@ -118,8 +118,13 @@ class MembroDatasourceImpl implements MembroDatasource {
 
   @override
   MembroModel? getMembroPorCpf(String cpf) {
+    final cpfNormalizado = cpf.replaceAll(RegExp(r'[^\d]'), '');
+    if (cpfNormalizado.isEmpty) return null;
+
     try {
-      return _membros.firstWhere((m) => m.cpf == cpf);
+      return _membros.firstWhere(
+        (m) => m.cpf.replaceAll(RegExp(r'[^\d]'), '') == cpfNormalizado,
+      );
     } catch (e) {
       return null;
     }

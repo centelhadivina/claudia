@@ -70,8 +70,11 @@ class MembroSupabaseDatasource implements MembroDatasource {
 
   @override
   MembroModel? getMembroPorCpf(String cpf) {
+    final cpfNormalizado = cpf.replaceAll(RegExp(r'[^\d]'), '');
+    if (cpfNormalizado.isEmpty) return null;
+
     return _cache.cast<MembroModel?>().firstWhere(
-      (m) => m?.cpf == cpf,
+      (m) => m?.cpf.replaceAll(RegExp(r'[^\d]'), '') == cpfNormalizado,
       orElse: () => null,
     );
   }
@@ -157,7 +160,16 @@ class MembroSupabaseDatasource implements MembroDatasource {
             .range(inicio, inicio + tamanhoPagina - 1);
         final pagina = (response as List).cast<Map<String, dynamic>>();
 
-        membros.addAll(pagina.map(MembroModel.fromJson));
+        for (final registro in pagina) {
+          try {
+            membros.add(MembroModel.fromJson(registro));
+          } catch (error) {
+            print(
+              '⚠️ [MEMBROS DATASOURCE] Registro ignorado por dados inválidos '
+              '(cadastro: ${registro['cadastro']}, nome: ${registro['nome']}): $error',
+            );
+          }
+        }
         if (pagina.isEmpty) break;
         inicio += pagina.length;
       }
@@ -165,6 +177,7 @@ class MembroSupabaseDatasource implements MembroDatasource {
       _cache
         ..clear()
         ..addAll(membros);
+      await _carregarCpfDoCadastro();
       _cacheCarregado = true;
       print(
         '✅ [MEMBROS DATASOURCE] ${_cache.length} membros carregados do Supabase',
@@ -179,5 +192,43 @@ class MembroSupabaseDatasource implements MembroDatasource {
   Future<void> _garantirCacheCarregado() async {
     if (_cacheCarregado) return;
     await _carregarCache();
+  }
+
+  Future<void> _carregarCpfDoCadastro() async {
+    if (_cache.isEmpty) return;
+
+    try {
+      final response = await _supabaseService.client.from('cadastro').select();
+
+      for (final registro in (response as List).cast<Map<String, dynamic>>()) {
+        final cpf = (registro['CPF'] ?? registro['cpf'])?.toString() ?? '';
+        final cpfLimpo = cpf.replaceAll(RegExp(r'[^\d]'), '');
+        if (cpfLimpo.isEmpty) continue;
+
+        final numero =
+            (registro['numero_cadastro'] ??
+                    registro['numeroCadastro'] ??
+                    registro['CADASTRO'] ??
+                    registro['cadastro'])
+                ?.toString();
+
+        if (numero == null || numero.trim().isEmpty) continue;
+
+        final numeroNormalizado = normalizarNumeroCadastro(numero);
+        final index = _cache.indexWhere(
+          (membro) =>
+              normalizarNumeroCadastro(membro.numeroCadastro) ==
+              numeroNormalizado,
+        );
+        if (index == -1) continue;
+
+        final membro = _cache[index];
+        _cache[index] = MembroModel.fromEntity(membro.copyWith(cpf: cpfLimpo));
+      }
+    } catch (error) {
+      print(
+        '⚠️ [MEMBROS DATASOURCE] CPF não pôde ser associado ao cadastro: $error',
+      );
+    }
   }
 }

@@ -452,12 +452,12 @@ class _PesquisarMembroPageState extends State<PesquisarMembroPage> {
                                   ),
                                   backgroundColor:
                                       membro.status == 'MEMBRO ATIVO' ||
-                                              membro.status == 'Membro ativo'
-                                          ? Colors.green.shade100
-                                          : membro.status == 'ESTAGIÁRIO' ||
-                                                  membro.status == 'Estagiário'
-                                              ? Colors.blue.shade100
-                                              : Colors.red.shade100,
+                                          membro.status == 'Membro ativo'
+                                      ? Colors.green.shade100
+                                      : membro.status == 'ESTAGIÁRIO' ||
+                                            membro.status == 'Estagiário'
+                                      ? Colors.blue.shade100
+                                      : Colors.red.shade100,
                                 ),
                                 const SizedBox(width: 8),
                                 OutlinedButton.icon(
@@ -500,16 +500,21 @@ class _PesquisarMembroPageState extends State<PesquisarMembroPage> {
     super.dispose();
   }
 
-  void _buscar() {
+  Future<void> _buscar() async {
+    final termo = searchController.text.trim();
+    if (termo.isEmpty) {
+      setState(() {
+        buscaRealizada = true;
+        resultados = [];
+      });
+      return;
+    }
+
+    await membroController.carregarMembros();
+    if (!mounted) return;
+
     setState(() {
       buscaRealizada = true;
-
-      if (searchController.text.isEmpty) {
-        resultados = [];
-        return;
-      }
-
-      final termo = searchController.text.trim();
 
       switch (tipoBusca) {
         case 'numero':

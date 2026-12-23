@@ -50,4 +50,22 @@ void main() {
 
     expect(resultados.single.nome, 'Maria Silva Santos');
   });
+
+  test('busca CPF independente da máscara', () async {
+    await datasource.adicionarMembro(
+      const MembroModel(
+        id: 'cpf-test',
+        numeroCadastro: '99',
+        cpf: '12345678900',
+        nome: 'Pessoa com CPF',
+        nucleo: '',
+        status: '',
+        funcao: '',
+        classificacao: '',
+        diaSessao: '',
+      ),
+    );
+
+    expect(datasource.getMembroPorCpf('123.456.789-00')?.id, 'cpf-test');
+  });
 }
