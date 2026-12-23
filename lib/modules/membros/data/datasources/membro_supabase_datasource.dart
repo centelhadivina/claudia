@@ -13,6 +13,7 @@ class MembroSupabaseDatasource implements MembroDatasource {
   // Cache local para simular operações síncronas
   final List<MembroModel> _cache = [];
   bool _cacheCarregado = false;
+  String? _cacheUsuarioId;
 
   MembroSupabaseDatasource(this._supabaseService);
 
@@ -143,7 +144,11 @@ class MembroSupabaseDatasource implements MembroDatasource {
 
   /// Carrega cache inicial
   Future<void> _carregarCache() async {
-    if (_cacheCarregado) return;
+    final usuarioId = _supabaseService.client.auth.currentUser?.id;
+    if (_cacheCarregado && _cacheUsuarioId == usuarioId) return;
+
+    _cache.clear();
+    _cacheCarregado = false;
 
     try {
       print('🔍 [MEMBROS DATASOURCE] Consultando tabela membros_historico...');
@@ -178,6 +183,7 @@ class MembroSupabaseDatasource implements MembroDatasource {
         ..clear()
         ..addAll(membros);
       await _carregarCpfDoCadastro();
+      _cacheUsuarioId = usuarioId;
       _cacheCarregado = true;
       print(
         '✅ [MEMBROS DATASOURCE] ${_cache.length} membros carregados do Supabase',
