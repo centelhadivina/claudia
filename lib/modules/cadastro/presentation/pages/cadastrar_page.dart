@@ -9,6 +9,7 @@ import '../../domain/entities/usuario.dart';
 import '../controllers/cadastro_controller.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../organizacao/presentation/controllers/nucleo_controller.dart';
 
 class CadastrarPage extends StatefulWidget {
   const CadastrarPage({super.key});
@@ -37,6 +38,7 @@ class _CadastrarPageState extends State<CadastrarPage> {
   final _nucleoFieldKey = GlobalKey<FormFieldState>();
   final _nucleoFocusNode = FocusNode();
   final controller = Get.find<CadastroController>();
+  final nucleoController = Get.find<NucleoController>();
 
   final cpfMask = MaskTextInputFormatter(
     mask: '###.###.###-##',
@@ -81,6 +83,12 @@ class _CadastrarPageState extends State<CadastrarPage> {
   int _activeTab = 0;
   bool _isSaving = false;
   bool _hasUnsavedChanges = false;
+
+  @override
+  void initState() {
+    super.initState();
+    nucleoController.carregarNucleos(apenasAtivos: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -407,20 +415,49 @@ class _CadastrarPageState extends State<CadastrarPage> {
   }
 
   Widget _buildNucleusTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildDropdown(
-          value: nucleoSelecionado,
+    return Obx(() {
+      final nucleos = nucleoController.nucleos
+          .where((nucleo) => nucleo.ativo)
+          .map((nucleo) => '${nucleo.cod} - ${nucleo.nome}')
+          .toList();
+
+      if (nucleos.isEmpty) {
+        final mensagem = nucleoController.isLoading.value
+            ? 'Carregando núcleos...'
+            : nucleoController.errorMessage.value.isNotEmpty
+            ? 'Falha ao carregar núcleos'
+            : 'Nenhum núcleo ativo cadastrado';
+
+        return FormField<String>(
+          key: _nucleoFieldKey,
+          validator: (_) => 'Nenhum núcleo disponível',
+          builder: (state) => Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: 'Núcleo *',
+                border: const OutlineInputBorder(),
+                errorText: state.errorText,
+              ),
+              child: Text(mensagem),
+            ),
+          ),
+        );
+      }
+
+      return KeyedSubtree(
+        key: ValueKey(nucleos.join('|')),
+        child: _buildDropdown(
+          value: nucleos.contains(nucleoSelecionado) ? nucleoSelecionado : null,
           label: 'Núcleo *',
-          items: UsuarioConstants.nucleoOpcoes,
+          items: nucleos,
           onChanged: (value) => nucleoSelecionado = value,
           validator: (value) => value == null ? 'Campo obrigatório' : null,
           formFieldKey: _nucleoFieldKey,
           focusNode: _nucleoFocusNode,
         ),
-      ],
-    );
+      );
+    });
   }
 
   Widget _buildBaptismTab() {

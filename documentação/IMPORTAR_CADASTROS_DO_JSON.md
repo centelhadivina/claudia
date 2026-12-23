@@ -17,8 +17,8 @@ O sistema já possui uma página pronta para importar os dados do arquivo JSON!
 
 2. **Navegue para a página de importação**:
 
-   - Menu → Cadastro → **Importar Pessoas do Sistema Antigo**
-   - Ou acesse diretamente pela rota: `/importar-pessoas-antigas`
+   - A opção de menu foi removida por se tratar de um fluxo legado.
+   - A página ainda pode ser acessada diretamente pela rota: `/importar-pessoas-antigas`
 
 3. **Execute a importação**:
 

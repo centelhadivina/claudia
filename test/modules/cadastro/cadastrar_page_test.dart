@@ -6,6 +6,9 @@ import 'package:centelha_claudia/modules/cadastro/data/datasources/usuario_datas
 import 'package:centelha_claudia/modules/cadastro/data/models/usuario_model.dart';
 import 'package:centelha_claudia/modules/cadastro/presentation/controllers/cadastro_controller.dart';
 import 'package:centelha_claudia/modules/cadastro/presentation/pages/cadastrar_page.dart';
+import 'package:centelha_claudia/modules/organizacao/data/datasources/nucleo_datasource.dart';
+import 'package:centelha_claudia/modules/organizacao/domain/entities/nucleo.dart';
+import 'package:centelha_claudia/modules/organizacao/presentation/controllers/nucleo_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +19,14 @@ class _AuthRepository extends Fake implements AuthRepository {}
 class _UsuarioDatasource extends Fake implements UsuarioDatasource {
   @override
   Future<List<UsuarioModel>> getUsuarios() async => [];
+}
+
+class _NucleoDatasource extends Fake implements NucleoSupabaseDatasource {
+  @override
+  Future<List<Nucleo>> getTodos({bool? apenasAtivos}) async => const [
+    Nucleo(cod: '07', sigla: 'REAL', nome: 'Núcleo Real'),
+    Nucleo(cod: '08', sigla: 'INAT', nome: 'Núcleo Inativo', ativo: false),
+  ];
 }
 
 class _AuthenticatedAuthBloc extends AuthBloc {
@@ -40,6 +51,7 @@ void main() {
   setUp(() {
     authBloc = _AuthenticatedAuthBloc();
     Get.put(CadastroController(_UsuarioDatasource()));
+    Get.put(NucleoController(_NucleoDatasource()));
   });
 
   tearDown(() async {
@@ -69,6 +81,28 @@ void main() {
       find.byType(TextFormField).first,
     );
     expect(nameField.controller?.text, 'Pessoa teste');
+  });
+
+  testWidgets('usa somente núcleos ativos cadastrados', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: authBloc,
+        child: const GetMaterialApp(home: CadastrarPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Núcleo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+
+    expect(find.text('07 - Núcleo Real'), findsOneWidget);
+    expect(find.text('08 - Núcleo Inativo'), findsNothing);
+    expect(find.text('Núcleo Centro'), findsNothing);
   });
 
   testWidgets('valida todas as abas e identifica a primeira com erro', (

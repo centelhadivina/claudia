@@ -44,31 +44,36 @@ import 'modules/organizacao/presentation/pages/gerenciar_organizacao_page.dart';
 import 'modules/organizacao/presentation/pages/organizacao_centelha_page.dart';
 import 'modules/usuarios_sistema/presentation/pages/gerenciar_usuario_sistema_page.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializar Supabase
-  await SupabaseService.initialize();
+      // Inicializar Supabase
+      await SupabaseService.initialize();
 
-  await di.init();
-  AuthBlocBinding.init();
+      await di.init();
+      AuthBlocBinding.init();
 
-  FlutterError.onError = (details) {
-    ErrorLogService.instance.logFlutterError(details);
-  };
+      FlutterError.onError = (details) {
+        ErrorLogService.instance.logFlutterError(details);
+      };
 
-  WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
-    ErrorLogService.instance.logError(
-      error,
-      stack,
-      source: 'PlatformDispatcher.onError',
-    );
-    return true;
-  };
+      WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+        ErrorLogService.instance.logError(
+          error,
+          stack,
+          source: 'PlatformDispatcher.onError',
+        );
+        return true;
+      };
 
-  runZonedGuarded(() => runApp(const MyApp()), (error, stack) {
-    ErrorLogService.instance.logError(error, stack, source: 'ZoneGuarded');
-  });
+      runApp(const MyApp());
+    },
+    (error, stack) {
+      ErrorLogService.instance.logError(error, stack, source: 'ZoneGuarded');
+    },
+  );
 }
 
 class MyApp extends StatelessWidget {

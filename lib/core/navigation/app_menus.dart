@@ -19,12 +19,6 @@ class AppMenus {
           route: '/pesquisar',
         ),
         const MenuItem(
-          title: 'Importar Sistema Antigo',
-          icon: 'cloud_download',
-          route: '/importar-pessoas-antigas',
-          nivelRequerido: NivelAcesso.nivel4,
-        ),
-        const MenuItem(
           title: 'Excluir Cadastro',
           icon: 'delete',
           route: '/excluir',

@@ -68,10 +68,8 @@ Depois de limpar as tabelas:
 
 ### 1. Importar Cadastros (Pessoas)
 
-1. Abra o aplicativo Flutter
-2. Navegue: **Menu → CADASTROS → Importar Sistema Antigo**
-3. Clique em **INICIAR IMPORTAÇÃO**
-4. Aguarde conclusão (2,254 registros)
+> A importação legada de cadastros do sistema antigo foi descontinuada e não
+> está mais disponível no menu do aplicativo.
 
 ### 2. Importar Membros (Histórico)
 
@@ -230,7 +228,7 @@ SELECT COUNT(*) FROM cadastros; -- deve retornar 0
 SELECT COUNT(*) FROM membros_historico; -- deve retornar 0
 
 -- 3. REIMPORTAR via aplicativo Flutter
--- Menu → CADASTROS → Importar Sistema Antigo
+-- A importação legada de cadastros do sistema antigo foi descontinuada.
 -- Menu → MEMBROS → Importar Histórico Antigo
 
 -- 4. (OPCIONAL) ADICIONAR CONSTRAINTS
