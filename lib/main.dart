@@ -13,6 +13,8 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'modules/admin/presentation/pages/system_error_logs_page.dart';
 import 'modules/advertencias/presentation/advertencias_page.dart';
+import 'modules/escalas/presentation/pages/configurar_escala_page.dart';
+import 'modules/escalas/presentation/pages/historico_escalas_page.dart';
 import 'modules/auth/presentation/bloc/auth_bloc.dart';
 import 'modules/auth/presentation/bloc/auth_event.dart';
 import 'modules/auth/presentation/bloc/auth_state.dart';
@@ -102,6 +104,14 @@ class MyApp extends StatelessWidget {
           GetPage(
             name: '/notificacoes-push',
             page: () => const NotificacoesPushPage(),
+          ),
+          GetPage(
+            name: '/escalas/configurar',
+            page: () => const ConfigurarEscalaPage(),
+          ),
+          GetPage(
+            name: '/escalas/historico',
+            page: () => const HistoricoEscalasPage(),
           ),
           GetPage(
             name: '/advertencias/nova',

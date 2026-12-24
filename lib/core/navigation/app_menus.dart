@@ -342,6 +342,26 @@ class AppMenus {
       ],
     ),
     MenuItem(
+      title: 'Escalas',
+      icon: 'event_available',
+      section: MenuSection.administracao,
+      nivelRequerido: NivelAcesso.nivel3,
+      subItems: [
+        const MenuItem(
+          title: 'Configurar e gerar escala',
+          icon: 'edit_calendar',
+          route: '/escalas/configurar',
+          nivelRequerido: NivelAcesso.nivel3,
+        ),
+        const MenuItem(
+          title: 'Histórico de escalas',
+          icon: 'history',
+          route: '/escalas/historico',
+          nivelRequerido: NivelAcesso.nivel3,
+        ),
+      ],
+    ),
+    MenuItem(
       title: 'Usuários do sistema',
       icon: 'admin_panel_settings',
       section: MenuSection.administracao,

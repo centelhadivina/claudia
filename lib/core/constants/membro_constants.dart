@@ -11,8 +11,8 @@ class MembroConstants {
   static const List<String> funcaoOpcoes = [
     'Médium',
     'Cambono',
-    'Dirigente'
-        'Curimbeiro',
+    'Dirigente',
+    'Curimbeiro',
     'Tarefeiro',
   ];
 
@@ -28,6 +28,8 @@ class MembroConstants {
     'Grau rosa 1',
     'Grau rosa 2',
     'Grau rosa 3',
+    'Grau laranja',
+    'Oju',
     'Centelhinha',
     'Dirigente',
     'Sem classificação',
